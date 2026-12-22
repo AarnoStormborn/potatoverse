@@ -1,13 +1,13 @@
 # Potatoverse
 
-A locally run, single-user inventory for a board game collection. Next.js (App Router), TypeScript,
+A single-user inventory for a board game collection. Next.js (App Router), TypeScript,
 Turso (libSQL, which is SQLite) with Drizzle.
 
 ## Sign-in
 
 Anyone can view the collection, including game details, photos and notes. Changing anything, the
 wish list and MCP need the token in `POTATOVERSE_AUTH_TOKEN` (at least 16 characters). Locally, put it in
-`.env.local` (see `.env.example`); when deployed, set it as an environment variable. The browser
+`.env.local` (see `.env.example`); when deployed, it is a Cloudflare secret. The browser
 asks for it once and keeps a 30-day cookie. API clients send `Authorization: Bearer <token>`.
 Changing the token signs everyone out.
 
@@ -28,18 +28,19 @@ claude mcp add --transport http potatoverse http://localhost:3000/api/mcp \
 It can search and read the collection, add and change games, rulebooks, videos, notes and photos
 (by web address), and manage the wish list. It cannot delete a whole game.
 
-## Deployment (Vercel + Turso)
+## Deployment (Cloudflare Workers + Turso)
 
-The database, including uploaded photos, lives in Turso. Locally it is a file in `data/`.
+The app runs on Workers through OpenNext. The database, including uploaded photos, lives in Turso.
+Background and trade-offs are in [CLOUDFLARE.md](CLOUDFLARE.md).
 
-1. Install the Turso CLI and sign up:
+1. Install the Turso CLI and sign up (`turso auth login` if you have an account):
 
    ```sh
-   brew install tursodatabase/tap/turso
+   curl -sSfL https://get.tur.so/install.sh | bash
    turso auth signup
    ```
 
-2. Create the database, either from your local data:
+2. Create the database near you, either from your local data:
 
    ```sh
    sqlite3 data/potatoverse.db "PRAGMA wal_checkpoint(TRUNCATE)"
@@ -48,18 +49,46 @@ The database, including uploaded photos, lives in Turso. Locally it is a file in
 
    or empty, with `turso db create potatoverse`.
 
-3. Get the address and a token:
+3. Save its address and a token in a file that git and Next.js both ignore:
 
    ```sh
-   turso db show potatoverse --url
-   turso db tokens create potatoverse
+   (umask 077; printf 'TURSO_DATABASE_URL=%s\nTURSO_AUTH_TOKEN=%s\n' "$(turso db show potatoverse --url)" "$(turso db tokens create potatoverse)" > .env.turso-prod)
    ```
 
-4. Import the GitHub repository in Vercel and set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and
-   `POTATOVERSE_AUTH_TOKEN` (use a new one, not your local token).
+4. Sign in to Cloudflare. If `.env` or `.env.local` holds a `CLOUDFLARE_API_KEY`, remove it first,
+   or Wrangler will try to use it instead.
 
-5. Deploy. The build applies database migrations. Set the Turso variables for Production only,
-   or give Preview deployments their own database, so a branch cannot migrate your real data.
+   ```sh
+   pnpm exec wrangler login
+   ```
+
+5. Set the three secrets. Each command prompts for the value; if asked to create the Worker, say
+   yes. Use a new sign-in token, not your local one.
+
+   ```sh
+   pnpm exec wrangler secret put TURSO_DATABASE_URL
+   pnpm exec wrangler secret put TURSO_AUTH_TOKEN
+   pnpm exec wrangler secret put POTATOVERSE_AUTH_TOKEN
+   ```
+
+6. Deploy. This builds, applies database migrations to Turso, then uploads:
+
+   ```sh
+   (set -a; . ./.env.turso-prod; pnpm run deploy)
+   ```
+
+Always deploy with `pnpm run deploy`: it empties the `.env` values that OpenNext copies into the
+build. Running `opennextjs-cloudflare deploy` directly can upload your local secrets.
+
+### Preview locally
+
+`pnpm preview` runs the build in the Workers runtime. It needs a Turso database (use a test one, not
+production) and reads `.dev.vars`, which git ignores, with `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`
+and `POTATOVERSE_AUTH_TOKEN`. Apply migrations to that database first:
+
+```sh
+(set -a; . ./.dev.vars; pnpm db:migrate)
+```
 
 ## Run
 
@@ -71,7 +100,7 @@ pnpm seed        # optional invented sample games (--reset wipes the collection 
 pnpm dev         # http://localhost:3000
 ```
 
-Production: `pnpm build && pnpm start`. Checks: `pnpm test`, `pnpm typecheck`.
+Production build on your own machine: `pnpm build && pnpm start`. Checks: `pnpm test`, `pnpm typecheck`.
 
 The server listens on 127.0.0.1 only. Set a sign-in token first (see below).
 

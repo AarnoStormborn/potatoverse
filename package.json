@@ -8,11 +8,11 @@
   },
   "scripts": {
     "dev": "tsx scripts/migrate.ts && next dev -H 127.0.0.1",
-    "build": "tsx scripts/migrate.ts && next build",
+    "build": "next build",
     "start": "tsx scripts/migrate.ts && next start -H 127.0.0.1",
     "build:worker": "opennextjs-cloudflare build && tsx scripts/strip-env.ts",
     "preview": "pnpm build:worker && opennextjs-cloudflare preview",
-    "deploy": "pnpm build:worker && opennextjs-cloudflare deploy",
+    "deploy": "pnpm build:worker && tsx scripts/migrate.ts --remote && opennextjs-cloudflare deploy",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",

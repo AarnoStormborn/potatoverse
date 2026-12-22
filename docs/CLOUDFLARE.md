@@ -1,6 +1,6 @@
-# Moving the deployment from Vercel to Cloudflare
+# Why and how the app moved from Vercel to Cloudflare
 
-The trial (step 1) is done on the `cloudflare` branch. Based on Cloudflare, OpenNext and Turso docs read on
+Steps 1 and 2 are done on the `cloudflare` branch; [SETUP.md](SETUP.md) has the deployment commands. Based on Cloudflare, OpenNext and Turso docs read on
 2026-12-23.
 
 ## Decisions
@@ -21,7 +21,7 @@ photo upload and MCP all work. Upload size is 1.2 MB compressed. Two things need
 - OpenNext copies `.env` and `.env.local` values into the Worker, including the local sign-in token.
   `scripts/strip-env.ts` empties them, so deploy only with `pnpm run deploy`.
 
-Still to do: changes 5 and 6, and steps 2 to 7. CPU time can only be measured on a live Worker.
+Still to do: steps 3 to 7. CPU time can only be measured on a live Worker.
 Writes took 0.5 to 2.7 s from this machine to a database in eu-west-1; put the database near you.
 
 ## Code changes
@@ -57,11 +57,11 @@ serving, the MCP endpoint. The 4 MB photo limit can stay (it was set for Vercel)
    `sqlite3 data/potatoverse.db "PRAGMA wal_checkpoint(TRUNCATE)"`.
 4. **Set secrets** (you): `wrangler secret put` for `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and a new
    `POTATOVERSE_AUTH_TOKEN`.
-5. **First deploy:** `pnpm db:migrate` against Turso, then `pnpm run deploy`.
+5. **First deploy:** `pnpm run deploy` with the Turso variables set; it applies migrations.
 6. **Check the live site:** signed out and signed in, that the session cookie is marked `Secure`, then CPU time in the Workers dashboard. Move to
    Paid if requests fail with CPU limit errors.
-7. **Automate** (optional): connect the GitHub repo in Workers Builds, with the Turso variables
-   available to the build for the migration step.
+7. **Automate** (optional): connect the GitHub repo in Workers Builds, running
+   `pnpm run deploy` with the Turso variables available to the build.
 
 ## Risks
 

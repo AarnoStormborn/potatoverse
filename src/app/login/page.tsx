@@ -2,13 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
-
-/** Only paths on this site, so a crafted link cannot send you elsewhere after signing in. */
-function destination(next: string | null): string {
-  if (!next) return "/";
-  const url = new URL(next, window.location.origin);
-  return url.origin === window.location.origin ? url.pathname + url.search : "/";
-}
+import { destination } from "@/lib/destination";
 
 function Login() {
   const next = useSearchParams().get("next");
@@ -26,7 +20,7 @@ function Login() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      if (response.ok) return window.location.assign(destination(next));
+      if (response.ok) return window.location.assign(destination(next, window.location.origin));
       setError((await response.json().catch(() => null))?.error ?? "Sign-in failed");
     } catch {
       setError("Could not reach the server");

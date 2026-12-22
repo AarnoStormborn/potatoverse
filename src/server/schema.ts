@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { type AnySQLiteColumn, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { type AnySQLiteColumn, blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { ITEM_KINDS, PRIORITIES, TERM_TYPES, VIDEO_TYPES } from "../lib/types";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
@@ -118,3 +118,10 @@ export const shopLinks = sqliteTable(
   },
   (t) => [index("shop_links_item_idx").on(t.itemId)],
 );
+
+// The bytes of uploaded photos; `photos.location` holds the name.
+export const photoFiles = sqliteTable("photo_files", {
+  name: text("name").primaryKey(),
+  contentType: text("content_type").notNull(),
+  bytes: blob("bytes", { mode: "buffer" }).notNull(),
+});

@@ -16,38 +16,38 @@ function linkStore<C extends z.ZodType, U extends z.ZodType>(
 ) {
   const t = table as typeof rulebooks;
   const match = (itemId: number, id: number) => and(eq(t.id, id), eq(t.itemId, itemId));
-  const find = (db: Db, itemId: number, id: number) => {
-    findItem(db, itemId);
-    const row = db.select().from(t).where(match(itemId, id)).get();
+  const find = async (db: Db, itemId: number, id: number) => {
+    await findItem(db, itemId);
+    const [row] = await db.select().from(t).where(match(itemId, id));
     if (!row) throw notFound(name);
     return row;
   };
   const strip = ({ itemId: _itemId, ...row }: Record<string, unknown>) => row;
 
   return {
-    list(db: Db, itemId: number) {
-      findItem(db, itemId);
-      return db.select().from(t).where(eq(t.itemId, itemId)).orderBy(asc(t.id)).all().map(strip);
+    async list(db: Db, itemId: number) {
+      await findItem(db, itemId);
+      return (await db.select().from(t).where(eq(t.itemId, itemId)).orderBy(asc(t.id))).map(strip);
     },
-    create(db: Db, itemId: number, body: unknown) {
-      findItem(db, itemId);
+    async create(db: Db, itemId: number, body: unknown) {
+      await findItem(db, itemId);
       const values = parse(createSchema, body) as typeof rulebooks.$inferInsert;
-      const row = db.insert(t).values({ ...values, itemId }).returning().get();
-      touchItem(db, itemId);
-      return strip(row);
+      const [row] = await db.insert(t).values({ ...values, itemId }).returning();
+      await touchItem(db, itemId);
+      return strip(row!);
     },
-    update(db: Db, itemId: number, id: number, body: unknown) {
-      const current = find(db, itemId, id);
+    async update(db: Db, itemId: number, id: number, body: unknown) {
+      const current = await find(db, itemId, id);
       const values = parse(updateSchema, body) as Partial<typeof rulebooks.$inferInsert>;
       if (Object.values(values).every((v) => v === undefined)) return strip(current);
-      const row = db.update(t).set(values).where(match(itemId, id)).returning().get();
-      touchItem(db, itemId);
-      return strip(row);
+      const [row] = await db.update(t).set(values).where(match(itemId, id)).returning();
+      await touchItem(db, itemId);
+      return strip(row!);
     },
-    remove(db: Db, itemId: number, id: number) {
-      find(db, itemId, id);
-      db.delete(t).where(match(itemId, id)).run();
-      touchItem(db, itemId);
+    async remove(db: Db, itemId: number, id: number) {
+      await find(db, itemId, id);
+      await db.delete(t).where(match(itemId, id));
+      await touchItem(db, itemId);
     },
   };
 }

@@ -1,16 +1,13 @@
-import { existsSync, readdirSync } from "node:fs";
-import { afterAll, describe, expect, it } from "vitest";
-import { uploadsDir } from "@/server/db";
+import { beforeAll, describe, expect, it } from "vitest";
 import { assertSameOrigin, readBody } from "@/server/http";
 import { deleteItem, filterOptions, getItem, updateItem } from "@/server/items";
 import { linkStores } from "@/server/links";
 import { addUploadPhoto, deletePhoto, updatePhoto } from "@/server/photos";
-import { MAX_UPLOAD_BYTES, sniffImage, uploadPath } from "@/server/uploads";
+import { MAX_UPLOAD_BYTES, readUpload, sniffImage } from "@/server/uploads";
 import { httpUrl, itemCreate, itemUpdate, parseListQuery } from "@/server/validation";
-import { add, memoryDb, tempDataDir } from "./helpers";
+import { photoFiles, photos, rulebooks, videos } from "@/server/schema";
+import { add, testDb, type TestDb } from "./helpers";
 
-const cleanup = tempDataDir();
-afterAll(cleanup);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
 
 describe("input validation", () => {
@@ -38,68 +35,73 @@ describe("input validation", () => {
 });
 
 describe("cross-field and parent rules", () => {
-  const db = memoryDb();
-  const base = add(db, { title: "Base", minPlayers: 2, maxPlayers: 4 });
-  const exp = add(db, { title: "Exp", kind: "expansion", parentId: base.id });
-  const promo = add(db, { title: "Promo", kind: "other", parentId: exp.id });
+  let db: TestDb, base: number, exp: number, promo: number;
+  beforeAll(async () => {
+    db = await testDb();
+    base = (await add(db, { title: "Base", minPlayers: 2, maxPlayers: 4 })).id;
+    exp = (await add(db, { title: "Exp", kind: "expansion", parentId: base })).id;
+    promo = (await add(db, { title: "Promo", kind: "other", parentId: exp })).id;
+  });
 
-  it("checks ranges against the merged item", () => {
-    expect(() => updateItem(db, base.id, { minPlayers: 5 })).toThrow("Validation failed");
-    expect(() => add(db, { title: "x", minPlayTime: 60, maxPlayTime: 30 })).toThrow("Validation failed");
+  it("checks ranges against the merged item", async () => {
+    await expect(updateItem(db, base, { minPlayers: 5 })).rejects.toThrow("Validation failed");
+    await expect(add(db, { title: "x", minPlayTime: 60, maxPlayTime: 30 })).rejects.toThrow("Validation failed");
   });
-  it("rejects invalid parents", () => {
-    expect(() => add(db, { title: "x", parentId: base.id })).toThrow(); // base with parent
-    expect(() => add(db, { title: "x", kind: "variant", parentId: 999 })).toThrow();
-    expect(() => updateItem(db, exp.id, { parentId: exp.id })).toThrow();
-    expect(() => updateItem(db, exp.id, { parentId: promo.id })).toThrow(); // cycle
+  it("rejects invalid parents", async () => {
+    await expect(add(db, { title: "x", parentId: base })).rejects.toThrow(); // base with parent
+    await expect(add(db, { title: "x", kind: "variant", parentId: 999 })).rejects.toThrow();
+    await expect(updateItem(db, exp, { parentId: exp })).rejects.toThrow();
+    await expect(updateItem(db, exp, { parentId: promo })).rejects.toThrow(); // cycle
   });
-  it("keeps children and prunes unused terms on delete", () => {
-    updateItem(db, base.id, { publishers: ["Solo Press"] });
-    deleteItem(db, base.id);
-    expect(getItem(db, exp.id).parentId).toBeNull();
-    expect(filterOptions(db).publishers).toEqual([]);
+  it("keeps children and leaves nothing else behind on delete", async () => {
+    await updateItem(db, base, { publishers: ["Solo Press"] });
+    await linkStores.videos.create(db, base, { title: "t", url: "https://example.com/v" });
+    await linkStores.rulebooks.create(db, base, { label: "r", url: "https://example.com/r" });
+    await addUploadPhoto(db, base, PNG, {});
+    await deleteItem(db, base);
+    expect((await getItem(db, exp)).parentId).toBeNull();
+    expect((await filterOptions(db)).publishers).toEqual([]);
+    for (const table of [videos, rulebooks, photos, photoFiles]) expect(await db.select().from(table)).toEqual([]);
   });
 });
 
 describe("links and uploads", () => {
-  const db = memoryDb();
-  const item = add(db, { title: "Item" });
+  let db: TestDb, item: number;
+  beforeAll(async () => {
+    db = await testDb();
+    item = (await add(db, { title: "Item" })).id;
+  });
 
-  it("validates link URLs on create and update, scoped to the item", () => {
+  it("validates link URLs on create and update, scoped to the item", async () => {
     const { videos, rulebooks } = linkStores;
-    expect(() => videos.create(db, item.id, { title: "t", url: "javascript:1" })).toThrow("Validation failed");
-    const book = rulebooks.create(db, item.id, { label: "Rules", url: "https://example.com/r.pdf" });
-    expect(() => rulebooks.update(db, item.id, book.id as number, { url: "file:///x" })).toThrow("Validation failed");
-    const other = add(db, { title: "Other" });
-    expect(() => rulebooks.remove(db, other.id, book.id as number)).toThrow("not found");
+    await expect(videos.create(db, item, { title: "t", url: "javascript:1" })).rejects.toThrow("Validation failed");
+    const book = await rulebooks.create(db, item, { label: "Rules", url: "https://example.com/r.pdf" });
+    await expect(rulebooks.update(db, item, book.id as number, { url: "file:///x" })).rejects.toThrow("Validation failed");
+    const other = await add(db, { title: "Other" });
+    await expect(rulebooks.remove(db, other.id, book.id as number)).rejects.toThrow("not found");
   });
   it("identifies images by content", () => {
     expect(sniffImage(PNG)).toBe("png");
     expect(sniffImage(new TextEncoder().encode("<svg onload=alert(1)>"))).toBeNull();
   });
-  it("refuses path traversal", () => {
-    for (const name of ["../potatoverse.db", "..%2Fx.png", "a.png", "/etc/passwd", "00000000-0000-0000-0000-000000000000.svg"]) {
-      expect(uploadPath(name), name).toBeNull();
-    }
-  });
-  it("rejects wrong type and oversized files", () => {
-    expect(() => addUploadPhoto(db, item.id, new TextEncoder().encode("hello"), {})).toThrow("Only JPEG");
+  it("rejects wrong type and oversized files", async () => {
+    await expect(addUploadPhoto(db, item, new TextEncoder().encode("hello"), {})).rejects.toThrow("Only JPEG");
     const big = new Uint8Array(MAX_UPLOAD_BYTES + 1);
     big.set(PNG);
-    expect(() => addUploadPhoto(db, item.id, big, {})).toThrow("larger than");
+    await expect(addUploadPhoto(db, item, big, {})).rejects.toThrow("larger than");
   });
-  it("manages the cover and removes files", () => {
-    const first = addUploadPhoto(db, item.id, PNG, {});
-    const second = addUploadPhoto(db, item.id, PNG, {});
+  it("manages the cover and removes files", async () => {
+    const first = await addUploadPhoto(db, item, PNG, {});
+    const second = await addUploadPhoto(db, item, PNG, {});
     expect([first.isCover, second.isCover]).toEqual([true, false]);
-    updatePhoto(db, item.id, second.id, { isCover: true });
-    expect(getItem(db, item.id).coverUrl).toBe(second.url);
-    deletePhoto(db, item.id, second.id);
-    expect(getItem(db, item.id).coverUrl).toBe(first.url);
-    expect(readdirSync(uploadsDir())).toHaveLength(1);
-    deleteItem(db, item.id);
-    expect(readdirSync(uploadsDir())).toHaveLength(0);
-    expect(existsSync(uploadsDir())).toBe(true);
+    await updatePhoto(db, item, second.id, { isCover: true });
+    expect((await getItem(db, item)).coverUrl).toBe(second.url);
+    expect(new Uint8Array((await readUpload(db, second.url.split("/").pop()!))!.bytes)).toEqual(PNG);
+    await deletePhoto(db, item, second.id);
+    expect((await getItem(db, item)).coverUrl).toBe(first.url);
+    expect(await db.select().from(photoFiles)).toHaveLength(1);
+    await deleteItem(db, item);
+    expect(await db.select().from(photoFiles)).toHaveLength(0);
   });
 });
 

@@ -14,8 +14,7 @@ import {
 } from "../lib/types";
 import type { Db } from "./db";
 import { invalid, notFound } from "./errors";
-import { itemTerms, items, notes, photos, rulebooks, terms, videos } from "./schema";
-import { removeUpload } from "./uploads";
+import { itemTerms, items, notes, photoFiles, photos, rulebooks, shopLinks, terms, videos } from "./schema";
 import type { ItemInput, ItemPatch, ListQuery } from "./validation";
 
 type ItemRow = typeof items.$inferSelect;
@@ -33,14 +32,14 @@ export function toPhoto(row: PhotoRow): Photo {
   };
 }
 
-export function findItem(db: Db, id: number): ItemRow {
-  const row = db.select().from(items).where(and(eq(items.id, id), owned)).get();
+export async function findItem(db: Db, id: number): Promise<ItemRow> {
+  const row = await db.select().from(items).where(and(eq(items.id, id), owned)).get();
   if (!row) throw notFound("Item");
   return row;
 }
 
-export function touchItem(db: Db, id: number): void {
-  db.update(items).set({ updatedAt: new Date().toISOString() }).where(eq(items.id, id)).run();
+export async function touchItem(db: Db, id: number): Promise<void> {
+  await db.update(items).set({ updatedAt: new Date().toISOString() }).where(eq(items.id, id)).run();
 }
 
 // ---- Listing and filtering -------------------------------------------------
@@ -97,22 +96,21 @@ const SORT_EXPRESSIONS: Record<SortField, SQL> = {
   updatedAt: sql`${items.updatedAt}`,
 };
 
-export function listItems(db: Db, query: ListQuery): ItemPage {
+export async function listItems(db: Db, query: ListQuery): Promise<ItemPage> {
   const where = conditions(query);
-  const total = db.select({ n: count() }).from(items).where(where).get()!.n;
+  const total = (await db.select({ n: count() }).from(items).where(where))[0]!.n;
   const expression = SORT_EXPRESSIONS[query.sort];
   const direction = query.order === "desc" ? desc : asc;
-  const rows = db
+  const rows = await db
     .select()
     .from(items)
     .where(where)
     // Items with no value for the sort field always come last.
     .orderBy(sql`${expression} is null`, direction(expression), asc(items.id))
     .limit(query.pageSize)
-    .offset((query.page - 1) * query.pageSize)
-    .all();
+    .offset((query.page - 1) * query.pageSize);
   return {
-    items: summarize(db, rows),
+    items: await summarize(db, rows),
     total,
     page: query.page,
     pageSize: query.pageSize,
@@ -120,24 +118,22 @@ export function listItems(db: Db, query: ListQuery): ItemPage {
   };
 }
 
-function summarize(db: Db, rows: ItemRow[]): ItemSummary[] {
+async function summarize(db: Db, rows: ItemRow[]): Promise<ItemSummary[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
-  const termRows = db
+  const termRows = await db
     .select({ itemId: itemTerms.itemId, type: terms.type, name: terms.name })
     .from(itemTerms)
     .innerJoin(terms, eq(terms.id, itemTerms.termId))
     .where(inArray(itemTerms.itemId, ids))
-    .orderBy(asc(terms.key))
-    .all();
-  const covers = db
+    .orderBy(asc(terms.key));
+  const covers = await db
     .select()
     .from(photos)
-    .where(and(inArray(photos.itemId, ids), eq(photos.isCover, true)))
-    .all();
+    .where(and(inArray(photos.itemId, ids), eq(photos.isCover, true)));
   const parentIds = rows.flatMap((r) => (r.parentId === null ? [] : [r.parentId]));
   const parents = parentIds.length
-    ? db.select({ id: items.id, title: items.title }).from(items).where(inArray(items.id, parentIds)).all()
+    ? await db.select({ id: items.id, title: items.title }).from(items).where(inArray(items.id, parentIds))
     : [];
 
   return rows.map((row) => {
@@ -154,45 +150,40 @@ function summarize(db: Db, rows: ItemRow[]): ItemSummary[] {
   });
 }
 
-export function getItem(db: Db, id: number): ItemDetail {
-  const row = findItem(db, id);
+export async function getItem(db: Db, id: number): Promise<ItemDetail> {
+  const row = await findItem(db, id);
+  const children = await db
+    .select()
+    .from(items)
+    .where(and(eq(items.parentId, id), owned))
+    .orderBy(sql`${items.title} collate nocase`);
+  const photoRows = await db.select().from(photos).where(eq(photos.itemId, id)).orderBy(asc(photos.id));
   return {
-    ...summarize(db, [row])[0]!,
-    photos: db.select().from(photos).where(eq(photos.itemId, id)).orderBy(asc(photos.id)).all().map(toPhoto),
-    rulebooks: db
+    ...(await summarize(db, [row]))[0]!,
+    photos: photoRows.map(toPhoto),
+    rulebooks: await db
       .select({ id: rulebooks.id, label: rulebooks.label, url: rulebooks.url, language: rulebooks.language })
       .from(rulebooks)
       .where(eq(rulebooks.itemId, id))
-      .orderBy(asc(rulebooks.id))
-      .all(),
-    videos: db
+      .orderBy(asc(rulebooks.id)),
+    videos: await db
       .select({ id: videos.id, title: videos.title, url: videos.url, type: videos.type })
       .from(videos)
       .where(eq(videos.itemId, id))
-      .orderBy(asc(videos.id))
-      .all(),
-    notes: db
+      .orderBy(asc(videos.id)),
+    notes: await db
       .select({ id: notes.id, body: notes.body, createdAt: notes.createdAt, updatedAt: notes.updatedAt })
       .from(notes)
       .where(eq(notes.itemId, id))
-      .orderBy(asc(notes.id))
-      .all(),
-    children: summarize(
-      db,
-      db
-        .select()
-        .from(items)
-        .where(and(eq(items.parentId, id), owned))
-        .orderBy(sql`${items.title} collate nocase`)
-        .all(),
-    ).map(({ id, title, kind, coverUrl }) => ({ id, title, kind, coverUrl })),
+      .orderBy(asc(notes.id)),
+    children: (await summarize(db, children)).map(({ id, title, kind, coverUrl }) => ({ id, title, kind, coverUrl })),
   };
 }
 
 // ---- Writing ---------------------------------------------------------------
 
 /** Cross-field rules, checked against the item as it will look after the write. */
-function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): void {
+async function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): Promise<void> {
   const { minPlayers, maxPlayers, minPlayTime, maxPlayTime, parentId, kind } = item;
   if (minPlayers != null && maxPlayers != null && minPlayers > maxPlayers) {
     throw invalid("maxPlayers", "Must be at least minPlayers");
@@ -206,34 +197,33 @@ function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): void {
   let next: number | null = parentId;
   while (next !== null) {
     if (next === id) throw invalid("parentId", "An item cannot be its own parent or descendant");
-    const row: { parentId: number | null } | undefined = db
+    const [row]: { parentId: number | null }[] = await db
       .select({ parentId: items.parentId })
       .from(items)
-      .where(and(eq(items.id, next), owned))
-      .get();
+      .where(and(eq(items.id, next), owned));
     if (!row) throw invalid("parentId", "Parent item does not exist");
     next = row.parentId;
   }
 }
 
-function setTerms(db: Db, itemId: number, input: ItemPatch): void {
+async function setTerms(db: Db, itemId: number, input: ItemPatch): Promise<void> {
   for (const type of TERM_TYPES) {
     const names = input[type];
     if (names === undefined) continue;
     const ofType = db.select({ id: terms.id }).from(terms).where(eq(terms.type, type));
-    db.delete(itemTerms).where(and(eq(itemTerms.itemId, itemId), inArray(itemTerms.termId, ofType))).run();
+    await db.delete(itemTerms).where(and(eq(itemTerms.itemId, itemId), inArray(itemTerms.termId, ofType)));
     for (const name of names) {
       const key = name.toLowerCase();
-      db.insert(terms).values({ type, name, key }).onConflictDoNothing().run();
-      const term = db.select({ id: terms.id }).from(terms).where(and(eq(terms.type, type), eq(terms.key, key))).get()!;
-      db.insert(itemTerms).values({ itemId, termId: term.id }).run();
+      await db.insert(terms).values({ type, name, key }).onConflictDoNothing();
+      const [term] = await db.select({ id: terms.id }).from(terms).where(and(eq(terms.type, type), eq(terms.key, key)));
+      await db.insert(itemTerms).values({ itemId, termId: term!.id });
     }
   }
 }
 
-function pruneTerms(db: Db): void {
+async function pruneTerms(db: Db): Promise<void> {
   const used = db.select({ one: sql`1` }).from(itemTerms).where(eq(itemTerms.termId, terms.id));
-  db.delete(terms).where(notExists(used)).run();
+  await db.delete(terms).where(notExists(used));
 }
 
 function columns(input: ItemPatch) {
@@ -241,69 +231,80 @@ function columns(input: ItemPatch) {
   return rest;
 }
 
-export function createItem(db: Db, input: ItemInput): ItemDetail {
-  const id = db.transaction((tx) => {
+export async function createItem(db: Db, input: ItemInput): Promise<ItemDetail> {
+  const id = await db.transaction(async (tx) => {
     const fields = columns(input);
-    checkItem(tx, fields, null);
-    const { id } = tx.insert(items).values({ ...fields, title: input.title }).returning({ id: items.id }).get();
-    setTerms(tx, id, input);
-    return id;
+    await checkItem(tx, fields, null);
+    const [created] = await tx.insert(items).values({ ...fields, title: input.title }).returning({ id: items.id });
+    await setTerms(tx, created!.id, input);
+    return created!.id;
   });
   return getItem(db, id);
 }
 
-export function updateItem(db: Db, id: number, patch: ItemPatch): ItemDetail {
-  db.transaction((tx) => {
-    const current = findItem(tx, id);
+export async function updateItem(db: Db, id: number, patch: ItemPatch): Promise<ItemDetail> {
+  await db.transaction(async (tx) => {
+    const current = await findItem(tx, id);
     const fields = columns(patch);
-    checkItem(tx, { ...current, ...fields }, id);
-    tx.update(items).set({ ...fields, updatedAt: new Date().toISOString() }).where(eq(items.id, id)).run();
-    setTerms(tx, id, patch);
-    pruneTerms(tx);
+    await checkItem(tx, { ...current, ...fields }, id);
+    await tx.update(items).set({ ...fields, updatedAt: new Date().toISOString() }).where(eq(items.id, id));
+    await setTerms(tx, id, patch);
+    await pruneTerms(tx);
   });
   return getItem(db, id);
 }
 
-/** Children are kept; the foreign key clears their parentId. */
-export function deleteItem(db: Db, id: number): void {
-  const files = db.transaction((tx) => {
-    findItem(tx, id);
-    const uploaded = tx.select().from(photos).where(and(eq(photos.itemId, id), eq(photos.source, "upload"))).all();
-    tx.delete(items).where(eq(items.id, id)).run();
-    pruneTerms(tx);
-    return uploaded.map((p) => p.location);
+/**
+ * Removes a row and everything hanging off it. Done explicitly because foreign key enforcement
+ * is a per-connection setting that a hosted database does not reliably keep. Children are kept.
+ */
+export async function deleteRecords(db: Db, id: number): Promise<void> {
+  const uploaded = await db
+    .select({ name: photos.location })
+    .from(photos)
+    .where(and(eq(photos.itemId, id), eq(photos.source, "upload")));
+  if (uploaded.length) await db.delete(photoFiles).where(inArray(photoFiles.name, uploaded.map((p) => p.name)));
+  for (const table of [itemTerms, photos, rulebooks, videos, notes, shopLinks]) {
+    await db.delete(table).where(eq(table.itemId, id));
+  }
+  await db.update(items).set({ parentId: null }).where(eq(items.parentId, id));
+  await db.delete(items).where(eq(items.id, id));
+  await pruneTerms(db);
+}
+
+export async function deleteItem(db: Db, id: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    await findItem(tx, id);
+    await deleteRecords(tx, id);
   });
-  files.forEach(removeUpload);
 }
 
 // ---- Filter options --------------------------------------------------------
 
-export function filterOptions(db: Db): FilterOptions {
-  const kinds = db
+export async function filterOptions(db: Db): Promise<FilterOptions> {
+  const kinds = (await db
     .select({ value: items.kind, count: count() })
     .from(items)
     .where(owned)
-    .groupBy(items.kind)
-    .all() as { value: ItemKind; count: number }[];
+    .groupBy(items.kind)) as { value: ItemKind; count: number }[];
 
-  const termCounts = db
+  const termCounts = await db
     .select({ type: terms.type, value: terms.name, count: count() })
     .from(terms)
     .innerJoin(itemTerms, eq(itemTerms.termId, terms.id))
     .innerJoin(items, and(eq(items.id, itemTerms.itemId), owned))
     .groupBy(terms.id)
-    .orderBy(asc(terms.key))
-    .all();
+    .orderBy(asc(terms.key));
   const byType = (type: TermType) =>
     termCounts.filter((t) => t.type === type).map(({ value, count }) => ({ value, count }));
 
-  const parents = db.all<{ id: number; title: string; count: number }>(sql`
+  const parents = await db.all<{ id: number; title: string; count: number }>(sql`
     select p.id as id, p.title as title, count(*) as count
     from ${items} as c join ${items} as p on p.id = c.parent_id
     where c.status = 'owned' and p.status = 'owned'
     group by p.id order by p.title collate nocase`);
 
-  const r = db.get<Record<string, number | null>>(sql`
+  const r = await db.get<Record<string, number | null>>(sql`
     select min(${lowPlayers}) as playersMin, max(${highPlayers}) as playersMax,
       min(${shortestTime}) as timeMin, max(${longestTime}) as timeMax,
       min(${items.minAge}) as ageMin, max(${items.minAge}) as ageMax,
@@ -318,7 +319,7 @@ export function filterOptions(db: Db): FilterOptions {
     designers: byType("designers"),
     categories: byType("categories"),
     mechanics: byType("mechanics"),
-    parents,
+    parents: parents.map(({ id, title, count }) => ({ id, title, count })),
     players: range("players"),
     playTime: range("time"),
     age: range("age"),

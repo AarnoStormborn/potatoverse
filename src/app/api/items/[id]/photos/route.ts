@@ -9,7 +9,7 @@ import { parse, photoUrlCreate } from "@/server/validation";
 type Context = { params: Promise<{ id: string }> };
 
 export const GET = handle<Context>(async (_request, { params }) =>
-  Response.json(getItem(getDb(), parseId((await params).id)).photos),
+  Response.json((await getItem(getDb(), parseId((await params).id))).photos),
 );
 
 /** multipart/form-data (file, caption?, isCover?) uploads; application/json adds by URL. */
@@ -18,7 +18,7 @@ export const POST = handle<Context>(async (request, { params }) => {
   const type = request.headers.get("content-type") ?? "";
   if (!type.toLowerCase().startsWith("multipart/form-data")) {
     const input = parse(photoUrlCreate, await readJson(request));
-    return Response.json(addUrlPhoto(getDb(), id, input), { status: 201 });
+    return Response.json(await addUrlPhoto(getDb(), id, input), { status: 201 });
   }
   // Allow some room for the multipart envelope; the file itself is checked on save.
   const body = await readBody(request, MAX_UPLOAD_BYTES + 64 * 1024);
@@ -28,7 +28,7 @@ export const POST = handle<Context>(async (request, { params }) => {
   const file = form.get("file");
   if (!(file instanceof Blob)) throw new ApiError(400, 'Missing "file" field');
   const caption = form.get("caption");
-  const photo = addUploadPhoto(getDb(), id, new Uint8Array(await file.arrayBuffer()), {
+  const photo = await addUploadPhoto(getDb(), id, new Uint8Array(await file.arrayBuffer()), {
     caption: typeof caption === "string" ? caption.trim().slice(0, 200) || null : null,
     isCover: form.get("isCover") === "true",
   });

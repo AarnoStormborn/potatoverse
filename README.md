@@ -1,7 +1,7 @@
 # Potatoverse
 
 A locally run, single-user inventory for a board game collection. Next.js (App Router), TypeScript,
-SQLite (better-sqlite3 + Drizzle). The UI is deliberately unstyled; the visual design is applied later.
+Turso (libSQL, which is SQLite) with Drizzle.
 
 ## Sign-in
 
@@ -27,10 +27,38 @@ claude mcp add --transport http potatoverse http://localhost:3000/api/mcp \
 It can search and read the collection, add and change games, rulebooks, videos, notes and photos
 (by web address), and manage the wish list. It cannot delete a whole game.
 
-## Deployment
+## Deployment (Vercel + Turso)
 
-Not ready for Vercel yet: the database and uploaded photos are files on local disk, which Vercel
-Functions cannot keep.
+The database, including uploaded photos, lives in Turso. Locally it is a file in `data/`.
+
+1. Install the Turso CLI and sign up:
+
+   ```sh
+   brew install tursodatabase/tap/turso
+   turso auth signup
+   ```
+
+2. Create the database, either from your local data:
+
+   ```sh
+   sqlite3 data/potatoverse.db "PRAGMA wal_checkpoint(TRUNCATE)"
+   turso db create potatoverse --from-file data/potatoverse.db
+   ```
+
+   or empty, with `turso db create potatoverse`.
+
+3. Get the address and a token:
+
+   ```sh
+   turso db show potatoverse --url
+   turso db tokens create potatoverse
+   ```
+
+4. Import the GitHub repository in Vercel and set `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and
+   `POTATOVERSE_AUTH_TOKEN` (use a new one, not your local token).
+
+5. Deploy. The build applies database migrations. Set the Turso variables for Production only,
+   or give Preview deployments their own database, so a branch cannot migrate your real data.
 
 ## Run
 
@@ -119,7 +147,7 @@ curl -H "Authorization: Bearer $POTATOVERSE_AUTH_TOKEN" -X POST http://localhost
 
 ### Uploads
 
-JPEG, PNG, WebP or GIF up to 5 MB, identified by file content. Files are stored under generated names.
+JPEG, PNG, WebP or GIF up to 4 MB, identified by file content. Images are stored in the database under generated names.
 
 ## Wish list
 

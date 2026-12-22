@@ -15,18 +15,18 @@ const GAMES = [
   { title: "Card Sleeves (standard)", kind: "accessory", parent: "Vault Night", note: "60 card sleeves." },
 ] as const;
 
-export function seed(db: Db, links: typeof linkStores): number {
+export async function seed(db: Db, links: typeof linkStores): Promise<number> {
   const ids = new Map<string, number>();
   for (const game of GAMES) {
     const { parent, note, ...fields } = game as typeof game & { parent?: string; note?: string };
-    const item = createItem(db, itemCreate.parse({ ...fields, parentId: parent ? ids.get(parent) : null }));
+    const item = await createItem(db, itemCreate.parse({ ...fields, parentId: parent ? ids.get(parent) : null }));
     ids.set(item.title, item.id);
-    if (note) links.notes.create(db, item.id, { body: note });
+    if (note) await links.notes.create(db, item.id, { body: note });
     if (item.kind === "base") {
       const slug = item.title.toLowerCase().replaceAll(" ", "-");
-      links.rulebooks.create(db, item.id, { label: "Official rules", url: `https://example.com/${slug}/rules.pdf`, language: "English" });
-      links.videos.create(db, item.id, { title: `How to play ${item.title}`, url: `https://example.com/${slug}/tutorial`, type: "tutorial" });
-      links.videos.create(db, item.id, { title: `${item.title} full playthrough`, url: `https://example.com/${slug}/gameplay`, type: "gameplay" });
+      await links.rulebooks.create(db, item.id, { label: "Official rules", url: `https://example.com/${slug}/rules.pdf`, language: "English" });
+      await links.videos.create(db, item.id, { title: `How to play ${item.title}`, url: `https://example.com/${slug}/tutorial`, type: "tutorial" });
+      await links.videos.create(db, item.id, { title: `${item.title} full playthrough`, url: `https://example.com/${slug}/gameplay`, type: "gameplay" });
     }
   }
   return GAMES.length;

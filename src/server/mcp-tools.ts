@@ -45,9 +45,9 @@ const listInput = z.strictObject({
   pageSize: z.number().int().optional(),
 });
 
-function reply(run: () => unknown) {
+async function reply(run: () => unknown) {
   try {
-    const result = run() ?? { ok: true };
+    const result = (await run()) ?? { ok: true };
     return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };
   } catch (error) {
     if (!(error instanceof ApiError)) console.error(error);

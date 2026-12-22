@@ -5,15 +5,15 @@ import { deleteWish, getWish, updateWish } from "@/server/wishlist";
 type Context = { params: Promise<{ id: string }> };
 
 export const GET = handle<Context>(async (_request, { params }) =>
-  Response.json(getWish(getDb(), parseId((await params).id, "Wish"))),
+  Response.json(await getWish(getDb(), parseId((await params).id, "Wish"))),
 );
 
 export const PATCH = handle<Context>(async (request, { params }) => {
   const id = parseId((await params).id, "Wish");
-  return Response.json(updateWish(getDb(), id, await readJson(request)));
+  return Response.json(await updateWish(getDb(), id, await readJson(request)));
 });
 
 export const DELETE = handle<Context>(async (_request, { params }) => {
-  deleteWish(getDb(), parseId((await params).id, "Wish"));
+  await deleteWish(getDb(), parseId((await params).id, "Wish"));
   return noContent();
 });

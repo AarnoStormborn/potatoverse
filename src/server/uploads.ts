@@ -1,10 +1,12 @@
+// Uploaded images are kept in the database, so there is one thing to host and back up.
+import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { uploadsDir } from "./db";
+import type { Db } from "./db";
 import { ApiError } from "./errors";
+import { photoFiles } from "./schema";
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+// Below Vercel's 4.5 MB request limit, leaving room for the multipart envelope.
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 export const IMAGE_TYPES = {
   jpg: "image/jpeg",
@@ -25,30 +27,22 @@ export function sniffImage(bytes: Uint8Array): ImageExt | null {
   return null;
 }
 
-const UPLOAD_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif)$/;
-
-/** Only names we generated ourselves resolve to a path, which rules out traversal. */
-export function uploadPath(name: string): { path: string; contentType: string } | null {
-  const match = UPLOAD_NAME.exec(name);
-  if (!match) return null;
-  return {
-    path: path.join(/* turbopackIgnore: true */ uploadsDir(), name),
-    contentType: IMAGE_TYPES[match[1] as ImageExt],
-  };
-}
-
-export function saveUpload(bytes: Uint8Array): string {
+/** Returns the generated name the image is stored under. */
+export async function saveUpload(db: Db, bytes: Uint8Array): Promise<string> {
   if (bytes.length === 0) throw new ApiError(400, "File is empty");
-  if (bytes.length > MAX_UPLOAD_BYTES) throw new ApiError(413, "File is larger than 5 MB");
+  if (bytes.length > MAX_UPLOAD_BYTES) throw new ApiError(413, "File is larger than 4 MB");
   const ext = sniffImage(bytes);
   if (!ext) throw new ApiError(415, "Only JPEG, PNG, WebP and GIF images are accepted");
   const name = `${randomUUID()}.${ext}`;
-  mkdirSync(uploadsDir(), { recursive: true });
-  writeFileSync(uploadPath(name)!.path, bytes, { flag: "wx" });
+  await db.insert(photoFiles).values({ name, contentType: IMAGE_TYPES[ext], bytes: Buffer.from(bytes) });
   return name;
 }
 
-export function removeUpload(name: string): void {
-  const target = uploadPath(name);
-  if (target) rmSync(target.path, { force: true });
+export async function readUpload(db: Db, name: string) {
+  const [file] = await db.select().from(photoFiles).where(eq(photoFiles.name, name));
+  return file ?? null;
+}
+
+export async function removeUpload(db: Db, name: string): Promise<void> {
+  await db.delete(photoFiles).where(eq(photoFiles.name, name));
 }

@@ -7,11 +7,11 @@ type Context = { params: Promise<{ id: string; linkId: string }> };
 export const PATCH = handle<Context>(async (request, { params }) => {
   const { id, linkId } = await params;
   const body = await readJson(request);
-  return Response.json(linkStores.rulebooks.update(getDb(), parseId(id), parseId(linkId, "Rulebook"), body));
+  return Response.json(await linkStores.rulebooks.update(getDb(), parseId(id), parseId(linkId, "Rulebook"), body));
 });
 
 export const DELETE = handle<Context>(async (_request, { params }) => {
   const { id, linkId } = await params;
-  linkStores.rulebooks.remove(getDb(), parseId(id), parseId(linkId, "Rulebook"));
+  await linkStores.rulebooks.remove(getDb(), parseId(id), parseId(linkId, "Rulebook"));
   return noContent();
 });

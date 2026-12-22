@@ -22,6 +22,13 @@
       "when": 1797941836215,
       "tag": "0002_wishlist",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797946502716,
+      "tag": "0003_photo_files",
+      "breakpoints": true
     }
   ]
 }

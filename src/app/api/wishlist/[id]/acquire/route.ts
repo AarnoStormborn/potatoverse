@@ -5,5 +5,5 @@ import { acquireWish } from "@/server/wishlist";
 type Context = { params: Promise<{ id: string }> };
 
 export const POST = handle<Context>(async (_request, { params }) =>
-  Response.json(acquireWish(getDb(), parseId((await params).id, "Wish"))),
+  Response.json(await acquireWish(getDb(), parseId((await params).id, "Wish"))),
 );

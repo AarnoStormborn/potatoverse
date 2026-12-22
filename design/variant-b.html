@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potatoverse, the Patch</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;overflow-x:hidden}
+[hidden]{display:none!important}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}
+svg{display:block}
+.shot{margin:0;aspect-ratio:1}.shot svg,.thumbs svg{width:100%;height:100%}
+.thumbs{display:flex;gap:10px;margin-top:10px}.thumbs button{width:72px;height:72px;padding:0;border:3px solid transparent;background:none;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--focus)}
+.facts{margin:0}.facts dd{margin:0;font-weight:700}
+.rules{list-style:none;padding:0;margin:0}.rules li{padding:8px 0}.rules span{opacity:.75;font-size:.9em;margin-left:6px}
+.vgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.video{display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:10px}.video:hover span{text-decoration:underline}
+.vthumb{flex:0 0 76px}.vthumb svg{width:76px}.video small{display:block;opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--field:#3f7d4a;--leaf:#2c5c38;--skin:#e3b566;--paper:#fdfbf2;--ink:#1f2a1c;--beet:#b7345f;--focus:#ffd84a}
+body{background:var(--field) radial-gradient(#ffffff14 2px,transparent 3px) 0 0/28px 28px;color:var(--ink);font:400 17px/1.5 Fredoka,system-ui,sans-serif;padding-bottom:100px}
+header{text-align:center;color:var(--paper);padding:22px 14px 6px}header h1{font-size:clamp(38px,8vw,76px);margin:0;text-shadow:0 5px 0 var(--leaf)}header p{margin:4px 0}
+main{max-width:1180px;margin:auto;padding:0 14px}
+.mat{background:var(--paper);border-radius:26px;padding:18px 22px;box-shadow:0 7px 0 var(--leaf)}
+.controls{display:flex;flex-wrap:wrap;gap:16px 34px}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.tok{min-width:42px;min-height:42px;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:2px 10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.tok[aria-pressed=true]{background:var(--skin);box-shadow:inset 0 -5px 0 #00000030}
+.tok svg{width:18px;height:18px}.die{width:30px!important;height:30px!important}
+.status{display:flex;justify-content:space-between;gap:12px;color:var(--paper);margin:22px 4px 14px;flex-wrap:wrap}
+.status button{background:none;border:0;text-decoration:underline;color:inherit}
+.hive{display:flex;justify-content:center;padding-bottom:110px}
+.col{display:flex;flex-direction:column;width:var(--w);margin-right:calc(var(--w)*-.23)}.col:last-child{margin-right:0}.col:nth-child(even){padding-top:calc(var(--w)*.45)}
+.hex{width:var(--w);height:calc(var(--w)*.866);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--fam);padding:6px;margin-bottom:6px;display:block;text-decoration:none;transition:transform .15s}
+.hex>span{display:block;position:relative;height:100%;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.hex svg{width:100%;height:100%}
+.hex em{position:absolute;left:12%;right:12%;bottom:0;background:var(--paper);font-style:normal;font-weight:700;text-align:center;font-size:clamp(12px,1.6vw,16px);line-height:1.15;padding:4px 6px 6px;min-height:28%;display:flex;align-items:center;justify-content:center}
+.hex:hover,.hex:focus-visible{transform:scale(1.06)}.hex:focus-visible{filter:drop-shadow(0 0 0 var(--focus)) brightness(1.2)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;margin-top:8px}
+.shot svg,.thumbs button{border-radius:22px}
+.dials{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.dial{aspect-ratio:1;border-radius:50%;border:7px solid var(--skin);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:4px}.dial b{font-size:clamp(17px,3vw,25px)}.dial small{font-size:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.facts div{border:2px dashed #2c5c3855;border-radius:12px;padding:6px 10px}.facts dt{font-size:14px;color:var(--leaf)}
+.block{margin-top:26px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}.slot{border:3px dashed var(--leaf);border-radius:16px;padding:8px;text-align:center;text-decoration:none}.slot svg{width:100%;height:auto;border-radius:10px}
+.hand{display:flex;justify-content:center;padding:40px 0 30px}
+.card{width:250px;flex:0 1 250px;background:var(--paper);border-radius:18px;border:8px solid var(--c);padding:12px;margin:0 -8px;transform:rotate(var(--r)) translateY(var(--y));transition:transform .18s;box-shadow:0 8px 20px #0004}
+.card:hover,.card:focus-within{transform:translateY(-22px);z-index:2;position:relative}
+.card svg{width:100%;height:auto;border-radius:8px}.card h2{margin:10px 0 2px;font-size:22px}
+.card a{display:block;background:var(--beet);color:#fff;border-radius:10px;padding:8px;margin-top:8px;text-align:center;text-decoration:none;font-weight:500}
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;background:var(--ink);padding:8px;border-radius:999px;z-index:5;box-shadow:0 6px 18px #0006}
+.dock a{color:var(--paper);text-decoration:none;padding:10px 22px;border-radius:999px;white-space:nowrap;font-weight:500}.dock a[aria-current]{background:var(--skin);color:var(--ink)}
+.back{color:var(--paper);display:inline-block;margin:6px 4px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}.dials{grid-template-columns:repeat(2,1fr);max-width:320px}.hand{flex-direction:column;align-items:center;gap:18px}.card{flex:none;width:min(100%,300px);transform:none}.card:hover,.card:focus-within{transform:none}.mat{padding:16px}}
+</style></head><body>
+<header><h1>Potatoverse</h1><p>Your patch of games. Set the table, then dig.</p></header>
+<main>
+<div data-screen="collection">
+<section class="mat controls" aria-label="Filters">
+<fieldset><legend>Who is playing?</legend><div class="opts" id="f-players"></div></fieldset>
+<fieldset><legend>Time we have</legend><div class="opts" id="f-time"></div></fieldset>
+<fieldset><legend>Complexity</legend><div class="opts" id="f-complexity"></div></fieldset>
+<fieldset><legend>Kind</legend><div class="opts" id="f-kind"></div></fieldset>
+</section>
+<div class="status"><span id="count" aria-live="polite"></span><span>Tiles with the same rim colour are one family. <button id="reset">Clear filters</button></span></div>
+<div class="hive" id="hive"></div>
+</div>
+<article data-screen="game" id="game"></article>
+<div data-screen="wishlist"><div class="mat"><h2>Your wish hand</h2><p>Cards you would like to draw next. Pick one up to shop.</p></div><div class="hand" id="wish"></div></div>
+</main>
+<nav class="dock"><a data-nav="collection" href="#collection">My patch</a><a data-nav="wishlist" href="#wishlist">Wish hand</a></nav>
+<script>/* Sample data. All titles, people and publishers are invented. */
+const KIND={base:'Base game',expansion:'Expansion',variant:'Variant',travel_pack:'Travel pack',accessory:'Accessory',other:'Other'};
+const VTYPE={tutorial:'How to play',gameplay:'Watch a game',review:'Reviews',other:'Popular extras'};
+function G(id,title,kind,parent,year,p,t,age,cx,color,hat,shelf,cats,mech,pub,des,desc,cond,notes){
+ const slug='https://example.com/games/'+id;
+ return {id,title,kind,parent,year,minPlayers:p[0],maxPlayers:p[1],minPlayTime:t[0],maxPlayTime:t[1],minAge:age,complexity:cx,color,hat,shelfLocation:shelf,categories:cats,mechanics:mech,publishers:[pub],designers:des,description:desc,condition:cond,notes,
+ photos:[{view:'box',label:'Box front (cover)'},{view:'table',label:'Set up on the table'},{view:'bits',label:'Components'}],
+ rulebooks:[{label:'Rulebook',url:slug+'/rules-en.pdf',language:'English'},{label:kind==='base'?'Quick reference':'Add-on sheet',url:slug+'/reference.pdf',language:'English'},...(cx>2?[{label:'Spielregeln',url:slug+'/rules-de.pdf',language:'German'}]:[])],
+ videos:[{type:'tutorial',title:'Learn '+title+' in 10 minutes'},{type:'tutorial',title:'First-game mistakes to avoid'},{type:'gameplay',title:'Full playthrough at '+p[1]+' players'},{type:'review',title:'Is '+title+' worth the shelf space?'},{type:'other',title:'The most-watched '+title+' moments'}].map((v,i)=>({...v,url:slug+'/video-'+(i+1)}))};
+}
+const DATA=[
+G('mash','Mash Kingdoms','base',null,2021,[2,4],[60,90],10,3,'#c2571b','crown','A1',['Strategy','Fantasy'],['Area control','Hand management'],'Cellar Door Games',['R. Aldana','M. Okoro'],'Rival potato nobles fight for the buttery lowlands. Build walls of mash, move your armies, and keep the gravy moat full.','Very good','One crown token replaced.'),
+G('gravy','Gravy Rising','expansion','mash',2022,[2,5],[75,120],12,4,'#7a4321','crown','A1',['Strategy'],['Area control','Tide track'],'Cellar Door Games',['R. Aldana'],'The moat floods. Adds a fifth noble house, a gravy tide and sixteen event cards to Mash Kingdoms.','Like new','Sleeved.'),
+G('pocket','Pocket Peel','travel_pack','mash',2023,[2,2],[20,30],8,2,'#d08a2e','cap','Bag',['Card game'],['Hand management'],'Cellar Door Games',['M. Okoro'],'The kingdom war shrunk to 36 cards and a tin, for train tables.','Good','Lives in the travel bag.'),
+G('duel','Two-Spud Duel','variant','mash',2023,[2,2],[30,45],10,2,'#8f3f62','helmet','A1',['Abstract'],['Area control'],'Cellar Door Games',['L. Verne'],'A head-to-head board and rules for when only two nobles turn up.','Like new',''),
+G('rail','Tater Rail','base',null,2019,[3,6],[45,75],8,2,'#1f6f68','cap','B2',['Family','Trains'],['Set collection','Route building'],'Burlap & Co.',['S. Iyer'],'Lay track between farm towns and get your crates to market before they sprout.','Good','Box corner taped.'),
+G('coast','Tater Rail: Coast Line','expansion','rail',2020,[3,6],[60,90],10,3,'#2c5f8a','sailor','B2',['Trains'],['Route building','Delivery'],'Burlap & Co.',['S. Iyer'],'A second map with ferries, salt air and seasick cargo.','Very good',''),
+G('heist','Sprout Heist','base',null,2024,[2,8],[15,20],8,1,'#4b7d2a','mask','C1',['Party','Bluffing'],['Hidden roles'],'Third Eye Press',['J. Mbeki'],'Someone in the pantry is stealing sprouts. Accuse fast, lie faster.','Like new','Great opener.'),
+G('tides','Tuber Tides','base',null,2018,[1,4],[90,150],14,5,'#343a7c','sailor','A2',['Strategy','Economic'],['Worker placement','Resource management'],'Longfield Editions',['A. Kowalski','P. Sato'],'Run a potato fleet across a century of storms, contracts and crop failure.','Very good','Allow an evening.'),
+G('lamps','Cellar Lights','base',null,2022,[1,2],[20,40],10,2,'#5a3d78','helmet','C2',['Puzzle'],['Tile placement'],'Third Eye Press',['N. Haddad'],'Place lanterns so every potato in the dark cellar can see one.','Like new','Solo favourite.'),
+G('blight','Blight Watch','base',null,2020,[1,5],[45,60],12,3,'#9a2f2a','goggles','B1',['Cooperative'],['Action points','Deck building'],'Longfield Editions',['P. Sato'],'Work together to stop a blight before it takes all four fields.','Fair','Two cards creased.'),
+G('tray','Burlap Dice Tray','accessory',null,2023,[1,8],[5,240],3,1,'#8a6a3b','none','C1',['Accessory'],['Dice rolling'],'Burlap & Co.',['Studio team'],'A fold-flat stitched tray that keeps dice off the floor.','Good','')
+];
+const WISH=[
+{title:'Compost Cup',kind:'base',note:'Saw it at the June meetup.',priority:'Most wanted',players:'2 to 5',color:'#4b7d2a',hat:'goggles',links:[['Potato Post Games','https://example.com/shop/compost-cup'],['Meeple Market','https://example.org/compost-cup']]},
+{title:'Tater Rail: Night Mail',kind:'expansion',note:'Completes the rail set.',priority:'Wanted',players:'3 to 6',color:'#2c3f6e',hat:'cap',links:[['Meeple Market','https://example.org/night-mail']]},
+{title:'Peel & Deal',kind:'travel_pack',note:'Small enough for the flight in March.',priority:'Wanted',players:'2 to 4',color:'#b0455a',hat:'mask',links:[['Potato Post Games','https://example.com/shop/peel-and-deal'],['Corner Shelf','https://example.com/corner/peel']]},
+{title:'Oak Token Set',kind:'accessory',note:'Only if on sale.',priority:'Someday',players:'Any',color:'#8a6a3b',hat:'crown',links:[['Corner Shelf','https://example.com/corner/oak-tokens']]}
+];
+const byId=id=>DATA.find(g=>g.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const players=g=>g.minPlayers===g.maxPlayers?''+g.minPlayers:g.minPlayers+' to '+g.maxPlayers;
+const ptime=g=>g.minPlayTime===g.maxPlayTime?g.minPlayTime+' min':g.minPlayTime+' to '+g.maxPlayTime+' min';
+/* one filter state, shared by every control */
+const F={q:'',players:0,time:0,kind:'',complexity:0};
+function match(g){
+ if(F.q&&!(g.title+' '+g.categories+' '+g.mechanics+' '+g.publishers+' '+g.designers).toLowerCase().includes(F.q.toLowerCase()))return false;
+ if(F.players&&(F.players>=6?g.maxPlayers<6:(g.minPlayers>F.players||g.maxPlayers<F.players)))return false;
+ if(F.time&&g.maxPlayTime>F.time)return false;
+ if(F.kind&&g.kind!==F.kind)return false;
+ if(F.complexity&&g.complexity!==F.complexity)return false;
+ return true;
+}
+function related(g){
+ const root=g.parent?byId(g.parent):g;
+ return DATA.filter(x=>x.id!==g.id&&(x.id===root.id||x.parent===root.id));
+}
+/* original potato art, drawn in SVG */
+const HATS={none:'',
+crown:'<path d="M72 50l4-26 15 14 9-21 9 21 15-14 4 26z" fill="#f4c23c" stroke="#33200f" stroke-width="3" stroke-linejoin="round"/>',
+cap:'<path d="M68 52q4-30 33-30t32 30z" fill="#d6422b" stroke="#33200f" stroke-width="3"/><path d="M122 50h30" stroke="#33200f" stroke-width="7" stroke-linecap="round"/>',
+sailor:'<path d="M70 50l6-24q25-10 50 0l6 24z" fill="#fff" stroke="#33200f" stroke-width="3"/><path d="M72 42h58" stroke="#2c5f8a" stroke-width="6"/>',
+helmet:'<path d="M68 54q2-36 33-36t33 36z" fill="#f4c23c" stroke="#33200f" stroke-width="3"/><circle cx="101" cy="34" r="9" fill="#fff7c9" stroke="#33200f" stroke-width="3"/>',
+mask:'<path d="M66 76q35-14 70 0l-6 18q-14 6-29-6-15 12-29 6z" fill="#2b1d33"/>',
+goggles:'<path d="M60 74h82" stroke="#33200f" stroke-width="7"/><circle cx="85" cy="78" r="15" fill="#bfe6ea" fill-opacity=".55" stroke="#33200f" stroke-width="4"/><circle cx="118" cy="78" r="15" fill="#bfe6ea" fill-opacity=".55" stroke="#33200f" stroke-width="4"/>'};
+function spud(hat){
+ return '<path d="M55 92C50 55 82 38 112 45c34 7 48 34 39 66-8 30-31 45-60 40-29-4-33-30-36-59z" fill="#d9a95b" stroke="#33200f" stroke-width="4"/>'+
+ '<g fill="#a9753a"><ellipse cx="72" cy="118" rx="5" ry="3"/><ellipse cx="133" cy="68" rx="4" ry="6"/><ellipse cx="118" cy="132" rx="6" ry="3"/></g>'+
+ '<g fill="#33200f"><circle cx="86" cy="80" r="5"/><circle cx="118" cy="82" r="5"/></g><path d="M90 101q12 11 25 1" fill="none" stroke="#33200f" stroke-width="4" stroke-linecap="round"/>'+(HATS[hat]||'');
+}
+function art(g,view='box',title=true){
+ let body;
+ if(view==='table') body='<path d="M18 62l164 0 14 112H4z" fill="#f3e3b8" stroke="#33200f" stroke-width="3"/><path d="M30 80q50 40 70 14t70 40" fill="none" stroke="'+g.color+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="14 9"/><g transform="translate(8 22) scale(.38)">'+spud(g.hat)+'</g><g transform="translate(118 108) scale(.3)">'+spud('none')+'</g><rect x="112" y="30" width="30" height="42" rx="4" fill="#fff" stroke="#33200f" stroke-width="3" transform="rotate(12 127 51)"/>';
+ else if(view==='bits') body=[0,1,2].map(i=>'<rect x="'+(24+i*36)+'" y="'+(28+i*7)+'" width="52" height="74" rx="6" fill="#fff8e6" stroke="#33200f" stroke-width="3" transform="rotate('+(i*14-14)+' '+(50+i*36)+' 65)"/>').join('')+'<g transform="translate(20 108)"><rect width="44" height="44" rx="9" fill="#fff" stroke="#33200f" stroke-width="3"/><circle cx="13" cy="13" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="31" cy="31" r="4"/></g><g transform="translate(92 96) scale(.5)">'+spud(g.hat)+'</g>';
+ else body='<circle cx="100" cy="100" r="68" fill="#fff" opacity=".16"/><path d="M0 158q50-26 100-6t100-8v56H0z" fill="#3a2414" opacity=".45"/>'+spud(g.hat)+(title?'<rect x="10" y="164" width="180" height="28" rx="5" fill="#fff6dd"/><text x="100" y="183" text-anchor="middle" font-size="'+Math.min(16,290/g.title.length)+'" font-weight="800" fill="#33200f">'+esc(g.title)+'</text>':'');
+ return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(g.title)+' placeholder art"><rect width="200" height="200" fill="'+g.color+'"/>'+body+'</svg>';
+}
+function gallery(g){
+ return '<div class="gallery"><figure class="shot">'+art(g)+'</figure><div class="thumbs">'+g.photos.map((p,i)=>'<button type="button" data-view="'+p.view+'" data-id="'+g.id+'" aria-pressed="'+!i+'" aria-label="'+p.label+'">'+art(g,p.view,false)+'</button>').join('')+'</div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.thumbs button');if(!b)return;
+ b.closest('.gallery').querySelector('.shot').innerHTML=art(byId(b.dataset.id),b.dataset.view);
+ b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+const rulebooks=g=>'<ul class="rules">'+g.rulebooks.map(r=>'<li><a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.label)+'</a> <span>'+r.language+', PDF</span></li>').join('')+'</ul>';
+const videos=g=>'<div class="vgroups">'+Object.keys(VTYPE).map(t=>'<section class="vgroup"><h3>'+VTYPE[t]+'</h3>'+g.videos.filter(v=>v.type===t).map(v=>'<a class="video" href="'+v.url+'" target="_blank" rel="noopener"><span class="vthumb"><svg viewBox="0 0 32 18" aria-hidden="true"><rect width="32" height="18" fill="'+g.color+'"/><path d="M13 5l8 4-8 4z" fill="#fff"/></svg></span><span>'+esc(v.title)+'<small>Placeholder link</small></span></a>').join('')+'</section>').join('')+'</div>';
+const facts=g=>[['Players',players(g)],['Play time',ptime(g)],['Age',g.minAge+' and up'],['Complexity',g.complexity+' of 5'],['Year',g.year],['Kind',KIND[g.kind]],['Publisher',g.publishers.join(', ')],['Designers',g.designers.join(', ')],['Categories',g.categories.join(', ')],['Mechanics',g.mechanics.join(', ')],['Condition',g.condition],['Shelf',g.shelfLocation],['Notes',g.notes||'None yet']];
+const factList=(g,skip=0)=>'<dl class="facts">'+facts(g).slice(skip).map(f=>'<div><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>';
+/* views: #collection, #game/<id>, #wishlist */
+function route(renderGame){
+ function go(){
+  const [v,id]=location.hash.slice(1).split('/');
+  const view=v==='game'&&byId(id)?'game':v==='wishlist'?'wishlist':'collection';
+  document.querySelectorAll('[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==view);
+  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===(view==='game'?'collection':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='game')renderGame(byId(id));
+  document.body.dataset.at=view;
+  window.scrollTo(0,0);
+  window.dispatchEvent(new Event('viewchange'));
+ }
+ addEventListener('hashchange',go);go();
+}
+
+const $=id=>document.getElementById(id);
+const meeple='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a4 4 0 0 1 3 6.5c4 .5 8 2 8 4.5 0 1.500-3 2-5 2l4 7h-7l-3-5-3 5H2l4-7c-2 0-5-.5-5-2 0-2.500 4-4 8-4.5A4 4 0 0 1 12 2z"/></svg>';
+const PIPS={1:[[15,15]],2:[[9,9],[21,21]],3:[[8,8],[15,15],[22,22]],4:[[9,9],[21,9],[9,21],[21,21]],5:[[8,8],[22,8],[15,15],[8,22],[22,22]]};
+const die=n=>'<svg class="die" viewBox="0 0 30 30" aria-hidden="true">'+PIPS[n].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3"/>').join('')+'</svg>';
+const OPTS={players:[1,2,3,4,5,6].map(n=>[n,meeple+'<span>'+(n===6?'6+':n)+'</span>',(n===6?'6 or more':n)+' players']),
+ time:[[30,'30 min','30 minutes or less'],[60,'1 hour','1 hour or less'],[90,'90 min','90 minutes or less']],
+ complexity:[1,2,3,4,5].map(n=>[n,die(n),'Complexity '+n+' of 5']),
+ kind:Object.entries(KIND).map(([k,v])=>[k,v,v])};
+for(const k in OPTS)$('f-'+k).innerHTML=OPTS[k].map(o=>'<button type="button" class="tok" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="false" aria-label="'+o[2]+'">'+o[1]+'</button>').join('');
+const fam=g=>byId(g.parent||g.id).color;
+function draw(){
+ const list=DATA.filter(match).sort((a,b)=>(a.parent||a.id).localeCompare(b.parent||b.id));
+ $('count').textContent=list.length?list.length+' of '+DATA.length+' tiles on the table':'Nothing on the table. Clear a filter to deal again.';
+ const avail=Math.min(document.documentElement.clientWidth-28,1150);
+ const cols=Math.max(2,Math.min(5,Math.floor(avail/180)));
+ const w=Math.min(250,avail/(cols-.23*(cols-1)));
+ const out=Array.from({length:cols},()=>'');
+ list.forEach((g,i)=>out[i%cols]+='<a class="hex" style="--fam:'+fam(g)+'" href="#game/'+g.id+'"><span>'+art(g,'box',false)+'<em>'+esc(g.title)+'</em></span></a>');
+ $('hive').style.setProperty('--w',w+'px');
+ $('hive').innerHTML=out.map(c=>'<div class="col">'+c+'</div>').join('');
+}
+function sync(){document.querySelectorAll('.tok').forEach(b=>b.setAttribute('aria-pressed',String(F[b.dataset.k])===b.dataset.v));draw();}
+document.addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b)return;const k=b.dataset.k,v=k==='kind'?b.dataset.v:+b.dataset.v;F[k]=F[k]===v?(k==='kind'?'':0):v;sync();});
+$('reset').onclick=()=>{Object.assign(F,{players:0,time:0,kind:'',complexity:0});sync();};
+addEventListener('resize',draw);
+$('wish').innerHTML=WISH.map((w,i)=>'<section class="card" style="--c:'+w.color+';--r:'+(i*5-7.5)+'deg;--y:'+Math.abs(i-1.5)*9+'px">'+art(w,'box',false)+'<h2>'+esc(w.title)+'</h2><p>'+w.priority+'. '+w.note+'</p>'+w.links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">Shop at '+l[0]+'</a>').join('')+'</section>').join('');
+draw();
+route(g=>{const r=related(g);$('game').innerHTML='<a class="back" href="#collection">Back to the patch</a><div class="board"><div class="mat">'+gallery(g)+'</div><div class="mat"><h2>'+esc(g.title)+'</h2><p>'+g.description+'</p><div class="dials"><div class="dial"><b>'+(g.minPlayers===g.maxPlayers?g.minPlayers:g.minPlayers+'-'+g.maxPlayers)+'</b><small>players</small></div><div class="dial"><b>'+g.maxPlayTime+'</b><small>minutes at most</small></div><div class="dial"><b>'+g.minAge+'+</b><small>age</small></div><div class="dial"><b>'+g.complexity+'/5</b><small>complexity</small></div></div>'+factList(g,4)+'</div></div>'+
+'<section class="mat block"><h2>Plug-in slots</h2>'+(r.length?'<div class="slots">'+r.map(x=>'<a class="slot" href="#game/'+x.id+'">'+art(x,'box',false)+'<b>'+esc(x.title)+'</b><br>'+KIND[x.kind]+'</a>').join('')+'</div>':'<p>No expansions, variants or travel packs added yet.</p>')+'</section><section class="mat block"><h2>Rulebooks</h2>'+rulebooks(g)+'</section><section class="mat block"><h2>Videos</h2>'+videos(g)+'</section>';});
+</script></body></html>

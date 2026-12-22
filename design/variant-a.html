@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potatoverse, the Root Cellar</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;overflow-x:hidden}
+[hidden]{display:none!important}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}
+svg{display:block}
+.shot{margin:0;aspect-ratio:1}.shot svg,.thumbs svg{width:100%;height:100%}
+.thumbs{display:flex;gap:10px;margin-top:10px}.thumbs button{width:72px;height:72px;padding:0;border:3px solid transparent;background:none;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--focus)}
+.facts{margin:0}.facts dd{margin:0;font-weight:700}
+.rules{list-style:none;padding:0;margin:0}.rules li{padding:8px 0}.rules span{opacity:.75;font-size:.9em;margin-left:6px}
+.vgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.video{display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:10px}.video:hover span{text-decoration:underline}
+.vthumb{flex:0 0 76px}.vthumb svg{width:76px}.video small{display:block;opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--soil:#2a1c2e;--dark:#1c1220;--wood:#a8693a;--wood2:#7c4a28;--sack:#e4cf9f;--sprout:#b9d65c;--focus:#b9d65c}
+body{background:var(--soil);color:#f6ead2;font:16px/1.55 'Nunito Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'Alfa Slab One',Rockwell,serif;font-weight:400}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;padding:18px clamp(14px,4vw,48px) 0;border-bottom:14px solid var(--wood)}
+.brand{font:clamp(28px,5vw,46px)/1 'Alfa Slab One',Rockwell,serif;color:var(--sack);margin:0 0 14px;text-decoration:none}
+nav{display:flex;gap:8px}nav a{background:var(--wood2);padding:10px 18px;border-radius:10px 10px 0 0;font-weight:800;text-decoration:none}
+nav a[aria-current]{background:var(--wood);color:#1c1220}
+main{padding:28px clamp(14px,4vw,48px) 80px;max-width:1280px;margin:auto}
+.crate{background:var(--sack);color:#33200f;padding:16px;border-radius:4px;border:3px solid var(--wood2);box-shadow:inset 0 0 0 4px var(--sack),inset 0 0 0 6px var(--wood2);display:grid;grid-template-columns:2fr repeat(4,1fr);gap:14px;margin-bottom:14px}
+.crate label{display:block;font-weight:800;font-size:14px}
+.crate input,.crate select{width:100%;background:#fff8e6;border:2px solid #7c4a28;border-radius:6px;padding:7px;color:#33200f}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.btn{background:none;border:2px solid var(--sack);border-radius:8px;padding:6px 14px;font-weight:700}.btn[aria-pressed=true]{background:var(--sack);color:#33200f}
+.shelf{margin-bottom:26px}.shelf h2{font-size:18px;margin:0;color:var(--sack)}
+.row{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;padding:10px 14px 0;background:var(--dark);border-bottom:18px solid var(--wood);box-shadow:0 8px 0 var(--wood2);min-height:250px}
+.spine{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 2px;border:0;border-radius:5px 5px 0 0;color:#fff;text-decoration:none;box-shadow:inset 6px 0 0 #ffffff26,inset -6px 0 0 #0003;transition:transform .18s,filter .3s}
+.spine b{writing-mode:vertical-rl;font:400 17px/1 'Alfa Slab One',Rockwell,serif;white-space:nowrap}
+.spine svg{width:42px;height:42px}
+.spine:hover,.spine:focus-visible{transform:translateY(-10px)}
+.spine.no{filter:brightness(.25) grayscale(1);pointer-events:none}
+.pulled{display:flex;gap:18px;align-items:center;min-height:120px;margin:0 0 22px}.pulled>svg{width:110px;height:110px;flex:0 0 110px;border-radius:6px}.pulled p{margin:0}
+.fronts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+.front{text-decoration:none}.front svg{width:100%;height:auto;border-radius:6px;box-shadow:8px 8px 0 var(--dark);margin-bottom:12px}.front b{display:block}
+.detail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px}
+.shot svg{border-radius:8px;box-shadow:12px 12px 0 var(--dark)}
+h1{font-size:clamp(30px,5vw,54px);color:var(--sack)}
+.tag{background:var(--sack);color:#33200f;border-radius:4px;padding:6px 18px;margin-top:18px}
+.tag .facts div{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:5px 0;border-bottom:2px dotted #7c4a2866}
+.block{margin-top:40px}.block>h2{color:var(--sprout);font-size:24px}
+.mini{display:flex;flex-wrap:wrap;gap:16px}.mini a{display:flex;gap:12px;align-items:center;background:var(--dark);padding:10px 16px 10px 10px;border-radius:8px;text-decoration:none;border-bottom:6px solid var(--wood)}.mini svg{width:64px;height:64px}
+.wish{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px}
+.sackcard{background:var(--sack);color:#33200f;border-radius:30px 30px 12px 12px;padding:18px;border-top:10px dashed var(--wood2)}
+.sackcard>div{display:flex;gap:14px}.sackcard svg{width:84px;height:84px;border-radius:8px}.sackcard h2{font-size:20px}
+.sackcard ul{padding-left:18px}.sackcard a{font-weight:800}
+@media(max-width:800px){.crate{grid-template-columns:1fr 1fr}.crate .wide{grid-column:1/-1}.detail{grid-template-columns:minmax(0,1fr)}.row{min-height:0}.spine b{font-size:14px}}
+</style></head><body>
+<header><a class="brand" href="#collection">Potatoverse</a><nav><a data-nav="collection" href="#collection">The cellar</a><a data-nav="wishlist" href="#wishlist">Wish sack</a></nav></header>
+<main>
+<div data-screen="collection">
+<form class="crate" id="filters" onsubmit="return false">
+<label class="wide">Search<input name="q" type="search" placeholder="Title, designer, mechanic"></label>
+<label>Players<select name="players"><option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option value="6">6 or more</option></select></label>
+<label>Play time<select name="time"><option value="0">Any</option><option value="30">30 min or less</option><option value="60">60 min or less</option><option value="90">90 min or less</option></select></label>
+<label>Kind<select name="kind"></select></label>
+<label>Complexity<select name="complexity"><option value="0">Any</option><option value="1">1, very light</option><option value="2">2, light</option><option value="3">3, medium</option><option value="4">4, heavy</option><option value="5">5, very heavy</option></select></label>
+</form>
+<div class="bar"><span id="count" aria-live="polite"></span><span><button class="btn" id="vs" aria-pressed="true">Spines</button> <button class="btn" id="vf" aria-pressed="false">Box fronts</button> <button class="btn" id="reset">Clear filters</button></span></div>
+<div class="pulled" id="pulled"></div>
+<div id="shelves"></div>
+</div>
+<article data-screen="game" id="game"></article>
+<div data-screen="wishlist"><h1>Wish sack</h1><p>Games you have not dug up yet, with where to buy them.</p><div class="wish" id="wish"></div></div>
+</main>
+<script>/* Sample data. All titles, people and publishers are invented. */
+const KIND={base:'Base game',expansion:'Expansion',variant:'Variant',travel_pack:'Travel pack',accessory:'Accessory',other:'Other'};
+const VTYPE={tutorial:'How to play',gameplay:'Watch a game',review:'Reviews',other:'Popular extras'};
+function G(id,title,kind,parent,year,p,t,age,cx,color,hat,shelf,cats,mech,pub,des,desc,cond,notes){
+ const slug='https://example.com/games/'+id;
+ return {id,title,kind,parent,year,minPlayers:p[0],maxPlayers:p[1],minPlayTime:t[0],maxPlayTime:t[1],minAge:age,complexity:cx,color,hat,shelfLocation:shelf,categories:cats,mechanics:mech,publishers:[pub],designers:des,description:desc,condition:cond,notes,
+ photos:[{view:'box',label:'Box front (cover)'},{view:'table',label:'Set up on the table'},{view:'bits',label:'Components'}],
+ rulebooks:[{label:'Rulebook',url:slug+'/rules-en.pdf',language:'English'},{label:kind==='base'?'Quick reference':'Add-on sheet',url:slug+'/reference.pdf',language:'English'},...(cx>2?[{label:'Spielregeln',url:slug+'/rules-de.pdf',language:'German'}]:[])],
+ videos:[{type:'tutorial',title:'Learn '+title+' in 10 minutes'},{type:'tutorial',title:'First-game mistakes to avoid'},{type:'gameplay',title:'Full playthrough at '+p[1]+' players'},{type:'review',title:'Is '+title+' worth the shelf space?'},{type:'other',title:'The most-watched '+title+' moments'}].map((v,i)=>({...v,url:slug+'/video-'+(i+1)}))};
+}
+const DATA=[
+G('mash','Mash Kingdoms','base',null,2021,[2,4],[60,90],10,3,'#c2571b','crown','A1',['Strategy','Fantasy'],['Area control','Hand management'],'Cellar Door Games',['R. Aldana','M. Okoro'],'Rival potato nobles fight for the buttery lowlands. Build walls of mash, move your armies, and keep the gravy moat full.','Very good','One crown token replaced.'),
+G('gravy','Gravy Rising','expansion','mash',2022,[2,5],[75,120],12,4,'#7a4321','crown','A1',['Strategy'],['Area control','Tide track'],'Cellar Door Games',['R. Aldana'],'The moat floods. Adds a fifth noble house, a gravy tide and sixteen event cards to Mash Kingdoms.','Like new','Sleeved.'),
+G('pocket','Pocket Peel','travel_pack','mash',2023,[2,2],[20,30],8,2,'#d08a2e','cap','Bag',['Card game'],['Hand management'],'Cellar Door Games',['M. Okoro'],'The kingdom war shrunk to 36 cards and a tin, for train tables.','Good','Lives in the travel bag.'),
+G('duel','Two-Spud Duel','variant','mash',2023,[2,2],[30,45],10,2,'#8f3f62','helmet','A1',['Abstract'],['Area control'],'Cellar Door Games',['L. Verne'],'A head-to-head board and rules for when only two nobles turn up.','Like new',''),
+G('rail','Tater Rail','base',null,2019,[3,6],[45,75],8,2,'#1f6f68','cap','B2',['Family','Trains'],['Set collection','Route building'],'Burlap & Co.',['S. Iyer'],'Lay track between farm towns and get your crates to market before they sprout.','Good','Box corner taped.'),
+G('coast','Tater Rail: Coast Line','expansion','rail',2020,[3,6],[60,90],10,3,'#2c5f8a','sailor','B2',['Trains'],['Route building','Delivery'],'Burlap & Co.',['S. Iyer'],'A second map with ferries, salt air and seasick cargo.','Very good',''),
+G('heist','Sprout Heist','base',null,2024,[2,8],[15,20],8,1,'#4b7d2a','mask','C1',['Party','Bluffing'],['Hidden roles'],'Third Eye Press',['J. Mbeki'],'Someone in the pantry is stealing sprouts. Accuse fast, lie faster.','Like new','Great opener.'),
+G('tides','Tuber Tides','base',null,2018,[1,4],[90,150],14,5,'#343a7c','sailor','A2',['Strategy','Economic'],['Worker placement','Resource management'],'Longfield Editions',['A. Kowalski','P. Sato'],'Run a potato fleet across a century of storms, contracts and crop failure.','Very good','Allow an evening.'),
+G('lamps','Cellar Lights','base',null,2022,[1,2],[20,40],10,2,'#5a3d78','helmet','C2',['Puzzle'],['Tile placement'],'Third Eye Press',['N. Haddad'],'Place lanterns so every potato in the dark cellar can see one.','Like new','Solo favourite.'),
+G('blight','Blight Watch','base',null,2020,[1,5],[45,60],12,3,'#9a2f2a','goggles','B1',['Cooperative'],['Action points','Deck building'],'Longfield Editions',['P. Sato'],'Work together to stop a blight before it takes all four fields.','Fair','Two cards creased.'),
+G('tray','Burlap Dice Tray','accessory',null,2023,[1,8],[5,240],3,1,'#8a6a3b','none','C1',['Accessory'],['Dice rolling'],'Burlap & Co.',['Studio team'],'A fold-flat stitched tray that keeps dice off the floor.','Good','')
+];
+const WISH=[
+{title:'Compost Cup',kind:'base',note:'Saw it at the June meetup.',priority:'Most wanted',players:'2 to 5',color:'#4b7d2a',hat:'goggles',links:[['Potato Post Games','https://example.com/shop/compost-cup'],['Meeple Market','https://example.org/compost-cup']]},
+{title:'Tater Rail: Night Mail',kind:'expansion',note:'Completes the rail set.',priority:'Wanted',players:'3 to 6',color:'#2c3f6e',hat:'cap',links:[['Meeple Market','https://example.org/night-mail']]},
+{title:'Peel & Deal',kind:'travel_pack',note:'Small enough for the flight in March.',priority:'Wanted',players:'2 to 4',color:'#b0455a',hat:'mask',links:[['Potato Post Games','https://example.com/shop/peel-and-deal'],['Corner Shelf','https://example.com/corner/peel']]},
+{title:'Oak Token Set',kind:'accessory',note:'Only if on sale.',priority:'Someday',players:'Any',color:'#8a6a3b',hat:'crown',links:[['Corner Shelf','https://example.com/corner/oak-tokens']]}
+];
+const byId=id=>DATA.find(g=>g.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const players=g=>g.minPlayers===g.maxPlayers?''+g.minPlayers:g.minPlayers+' to '+g.maxPlayers;
+const ptime=g=>g.minPlayTime===g.maxPlayTime?g.minPlayTime+' min':g.minPlayTime+' to '+g.maxPlayTime+' min';
+/* one filter state, shared by every control */
+const F={q:'',players:0,time:0,kind:'',complexity:0};
+function match(g){
+ if(F.q&&!(g.title+' '+g.categories+' '+g.mechanics+' '+g.publishers+' '+g.designers).toLowerCase().includes(F.q.toLowerCase()))return false;
+ if(F.players&&(F.players>=6?g.maxPlayers<6:(g.minPlayers>F.players||g.maxPlayers<F.players)))return false;
+ if(F.time&&g.maxPlayTime>F.time)return false;
+ if(F.kind&&g.kind!==F.kind)return false;
+ if(F.complexity&&g.complexity!==F.complexity)return false;
+ return true;
+}
+function related(g){
+ const root=g.parent?byId(g.parent):g;
+ return DATA.filter(x=>x.id!==g.id&&(x.id===root.id||x.parent===root.id));
+}
+/* original potato art, drawn in SVG */
+const HATS={none:'',
+crown:'<path d="M72 50l4-26 15 14 9-21 9 21 15-14 4 26z" fill="#f4c23c" stroke="#33200f" stroke-width="3" stroke-linejoin="round"/>',
+cap:'<path d="M68 52q4-30 33-30t32 30z" fill="#d6422b" stroke="#33200f" stroke-width="3"/><path d="M122 50h30" stroke="#33200f" stroke-width="7" stroke-linecap="round"/>',
+sailor:'<path d="M70 50l6-24q25-10 50 0l6 24z" fill="#fff" stroke="#33200f" stroke-width="3"/><path d="M72 42h58" stroke="#2c5f8a" stroke-width="6"/>',
+helmet:'<path d="M68 54q2-36 33-36t33 36z" fill="#f4c23c" stroke="#33200f" stroke-width="3"/><circle cx="101" cy="34" r="9" fill="#fff7c9" stroke="#33200f" stroke-width="3"/>',
+mask:'<path d="M66 76q35-14 70 0l-6 18q-14 6-29-6-15 12-29 6z" fill="#2b1d33"/>',
+goggles:'<path d="M60 74h82" stroke="#33200f" stroke-width="7"/><circle cx="85" cy="78" r="15" fill="#bfe6ea" fill-opacity=".55" stroke="#33200f" stroke-width="4"/><circle cx="118" cy="78" r="15" fill="#bfe6ea" fill-opacity=".55" stroke="#33200f" stroke-width="4"/>'};
+function spud(hat){
+ return '<path d="M55 92C50 55 82 38 112 45c34 7 48 34 39 66-8 30-31 45-60 40-29-4-33-30-36-59z" fill="#d9a95b" stroke="#33200f" stroke-width="4"/>'+
+ '<g fill="#a9753a"><ellipse cx="72" cy="118" rx="5" ry="3"/><ellipse cx="133" cy="68" rx="4" ry="6"/><ellipse cx="118" cy="132" rx="6" ry="3"/></g>'+
+ '<g fill="#33200f"><circle cx="86" cy="80" r="5"/><circle cx="118" cy="82" r="5"/></g><path d="M90 101q12 11 25 1" fill="none" stroke="#33200f" stroke-width="4" stroke-linecap="round"/>'+(HATS[hat]||'');
+}
+function art(g,view='box',title=true){
+ let body;
+ if(view==='table') body='<path d="M18 62l164 0 14 112H4z" fill="#f3e3b8" stroke="#33200f" stroke-width="3"/><path d="M30 80q50 40 70 14t70 40" fill="none" stroke="'+g.color+'" stroke-width="14" stroke-linecap="round" stroke-dasharray="14 9"/><g transform="translate(8 22) scale(.38)">'+spud(g.hat)+'</g><g transform="translate(118 108) scale(.3)">'+spud('none')+'</g><rect x="112" y="30" width="30" height="42" rx="4" fill="#fff" stroke="#33200f" stroke-width="3" transform="rotate(12 127 51)"/>';
+ else if(view==='bits') body=[0,1,2].map(i=>'<rect x="'+(24+i*36)+'" y="'+(28+i*7)+'" width="52" height="74" rx="6" fill="#fff8e6" stroke="#33200f" stroke-width="3" transform="rotate('+(i*14-14)+' '+(50+i*36)+' 65)"/>').join('')+'<g transform="translate(20 108)"><rect width="44" height="44" rx="9" fill="#fff" stroke="#33200f" stroke-width="3"/><circle cx="13" cy="13" r="4"/><circle cx="22" cy="22" r="4"/><circle cx="31" cy="31" r="4"/></g><g transform="translate(92 96) scale(.5)">'+spud(g.hat)+'</g>';
+ else body='<circle cx="100" cy="100" r="68" fill="#fff" opacity=".16"/><path d="M0 158q50-26 100-6t100-8v56H0z" fill="#3a2414" opacity=".45"/>'+spud(g.hat)+(title?'<rect x="10" y="164" width="180" height="28" rx="5" fill="#fff6dd"/><text x="100" y="183" text-anchor="middle" font-size="'+Math.min(16,290/g.title.length)+'" font-weight="800" fill="#33200f">'+esc(g.title)+'</text>':'');
+ return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(g.title)+' placeholder art"><rect width="200" height="200" fill="'+g.color+'"/>'+body+'</svg>';
+}
+function gallery(g){
+ return '<div class="gallery"><figure class="shot">'+art(g)+'</figure><div class="thumbs">'+g.photos.map((p,i)=>'<button type="button" data-view="'+p.view+'" data-id="'+g.id+'" aria-pressed="'+!i+'" aria-label="'+p.label+'">'+art(g,p.view,false)+'</button>').join('')+'</div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.thumbs button');if(!b)return;
+ b.closest('.gallery').querySelector('.shot').innerHTML=art(byId(b.dataset.id),b.dataset.view);
+ b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+const rulebooks=g=>'<ul class="rules">'+g.rulebooks.map(r=>'<li><a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.label)+'</a> <span>'+r.language+', PDF</span></li>').join('')+'</ul>';
+const videos=g=>'<div class="vgroups">'+Object.keys(VTYPE).map(t=>'<section class="vgroup"><h3>'+VTYPE[t]+'</h3>'+g.videos.filter(v=>v.type===t).map(v=>'<a class="video" href="'+v.url+'" target="_blank" rel="noopener"><span class="vthumb"><svg viewBox="0 0 32 18" aria-hidden="true"><rect width="32" height="18" fill="'+g.color+'"/><path d="M13 5l8 4-8 4z" fill="#fff"/></svg></span><span>'+esc(v.title)+'<small>Placeholder link</small></span></a>').join('')+'</section>').join('')+'</div>';
+const facts=g=>[['Players',players(g)],['Play time',ptime(g)],['Age',g.minAge+' and up'],['Complexity',g.complexity+' of 5'],['Year',g.year],['Kind',KIND[g.kind]],['Publisher',g.publishers.join(', ')],['Designers',g.designers.join(', ')],['Categories',g.categories.join(', ')],['Mechanics',g.mechanics.join(', ')],['Condition',g.condition],['Shelf',g.shelfLocation],['Notes',g.notes||'None yet']];
+const factList=(g,skip=0)=>'<dl class="facts">'+facts(g).slice(skip).map(f=>'<div><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>';
+/* views: #collection, #game/<id>, #wishlist */
+function route(renderGame){
+ function go(){
+  const [v,id]=location.hash.slice(1).split('/');
+  const view=v==='game'&&byId(id)?'game':v==='wishlist'?'wishlist':'collection';
+  document.querySelectorAll('[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==view);
+  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===(view==='game'?'collection':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='game')renderGame(byId(id));
+  document.body.dataset.at=view;
+  window.scrollTo(0,0);
+  window.dispatchEvent(new Event('viewchange'));
+ }
+ addEventListener('hashchange',go);go();
+}
+
+let mode='spines';
+const form=document.getElementById('filters'),$=id=>document.getElementById(id);
+form.kind.innerHTML='<option value="">Any</option>'+Object.entries(KIND).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+const AREA={A:'Living room shelf',B:'Hallway shelf',C:'Study shelf',Bag:'Travel bag'};
+function hint(g){$('pulled').innerHTML=g?art(g,'box',false)+'<p><b>'+esc(g.title)+'</b><br>'+KIND[g.kind]+', '+players(g)+' players, '+ptime(g)+', shelf '+g.shelfLocation+'</p>':'<p>'+(matchMedia('(hover:none)').matches?'Tap a box to open it.':'Hover or tab to a box to pull it out.')+' Boxes that do not fit your filters stay in the dark, so you still know where they live.</p>';}
+function draw(){
+ const n=DATA.filter(match).length;
+ $('count').textContent=n?n+' of '+DATA.length+' boxes fit':'No boxes fit. Clear a filter to see more.';
+ $('pulled').hidden=mode!=='spines';
+ $('shelves').innerHTML=mode==='spines'?Object.entries(AREA).map(([k,name])=>{
+  const list=DATA.filter(g=>g.shelfLocation.replace(/\d/,'')===k);
+  return '<section class="shelf"><h2>'+name+'</h2><div class="row">'+list.map(g=>{
+   const h=g.kind==='base'?224:g.kind==='expansion'?196:g.kind==='variant'?180:130, w=g.kind==='base'?48+g.complexity*6:46;
+   return '<a class="spine'+(match(g)?'':' no')+'" data-id="'+g.id+'" '+(match(g)?'href="#game/'+g.id+'"':'aria-hidden="true"')+' aria-label="'+esc(g.title)+'" style="background:'+g.color+';height:'+Math.max(h,g.title.length*11+60)+'px;width:'+w+'px"><b>'+esc(g.title)+'</b><svg viewBox="45 10 120 145" aria-hidden="true">'+spud(g.hat)+'</svg></a>'}).join('')+'</div></section>'}).join('')
+  :'<div class="fronts">'+DATA.filter(match).map(g=>'<a class="front" href="#game/'+g.id+'">'+art(g)+'<b>'+esc(g.title)+'</b><span>'+players(g)+' players, '+ptime(g)+'</span></a>').join('')+'</div>';
+}
+form.addEventListener('input',()=>{F.q=form.q.value;F.players=+form.players.value;F.time=+form.time.value;F.kind=form.kind.value;F.complexity=+form.complexity.value;draw();});
+$('reset').onclick=()=>{form.reset();form.dispatchEvent(new Event('input'));};
+for(const [id,m] of [['vs','spines'],['vf','fronts']])$(id).onclick=()=>{mode=m;$('vs').setAttribute('aria-pressed',m==='spines');$('vf').setAttribute('aria-pressed',m==='fronts');draw();};
+['mouseover','focusin'].forEach(ev=>$('shelves').addEventListener(ev,e=>{const s=e.target.closest('.spine');if(s)hint(byId(s.dataset.id));}));
+$('wish').innerHTML=WISH.map(w=>'<section class="sackcard"><div>'+art(w,'box',false)+'<span><h2>'+esc(w.title)+'</h2>'+w.priority+'<br>'+KIND[w.kind]+', '+w.players+' players</span></div><p>'+w.note+'</p><ul>'+w.links.map(l=>'<li><a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a></li>').join('')+'</ul></section>').join('');
+hint();draw();
+route(g=>{const r=related(g);$('game').innerHTML='<p><a href="#collection">Back to the cellar</a></p><div class="detail"><div>'+gallery(g)+'</div><div><h1>'+esc(g.title)+'</h1><p>'+g.description+'</p><div class="tag">'+factList(g)+'</div></div></div>'+
+'<section class="block"><h2>Same family</h2>'+(r.length?'<div class="mini">'+r.map(x=>'<a href="#game/'+x.id+'">'+art(x,'box',false)+'<span><b>'+esc(x.title)+'</b><br>'+KIND[x.kind]+'</span></a>').join('')+'</div>':'<p>No expansions, variants or travel packs added yet.</p>')+'</section>'+
+'<section class="block"><h2>Rulebooks</h2>'+rulebooks(g)+'</section><section class="block"><h2>Videos</h2>'+videos(g)+'</section>';});
+</script></body></html>

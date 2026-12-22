@@ -1,0 +1,204 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potatoverse, Game table</title>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;overflow-x:hidden}
+[hidden]{display:none!important}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}
+svg{display:block}
+.shot{margin:0;aspect-ratio:1}.shot svg,.thumbs svg{width:100%;height:100%}
+.thumbs{display:flex;gap:10px;margin-top:10px}.thumbs button{width:72px;height:72px;padding:0;border:3px solid transparent;background:none;overflow:hidden}
+.thumbs button[aria-pressed=true]{border-color:var(--focus)}
+.facts{margin:0}.facts dd{margin:0;font-weight:700}
+.rules{list-style:none;padding:0;margin:0}.rules li{padding:8px 0}.rules span{opacity:.75;font-size:.9em;margin-left:6px}
+.vgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.video{display:flex;gap:12px;align-items:center;text-decoration:none;margin-bottom:10px}.video:hover span{text-decoration:underline}
+.vthumb{flex:0 0 76px}.vthumb svg{width:76px}.video small{display:block;opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--mat:#12454f;--mat2:#0d363e;--stitch:#e9c46a;--card:#fff;--ink:#10282e;--coral:#ef6f6c;--focus:#fff}
+body{background:var(--mat);color:#eef7f6;font:16px/1.5 Chivo,system-ui,sans-serif}
+h1,h2,.brand{font-weight:900;letter-spacing:-.02em}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px clamp(14px,4vw,40px)}
+.brand{font-size:28px;text-decoration:none}
+nav a{display:inline-block;margin-left:6px;padding:8px 18px;border:2px dashed var(--stitch);border-radius:10px;text-decoration:none;font-weight:700}nav a[aria-current]{background:var(--stitch);color:var(--ink);border-style:solid}
+main{max-width:1200px;margin:auto;padding:0 clamp(12px,3vw,32px) 70px}
+.top{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:center;background:var(--mat2);border-radius:28px;padding:26px;outline:2px dashed var(--stitch);outline-offset:-10px}
+.table{position:relative;width:min(300px,100%);aspect-ratio:1;margin:auto}
+.round{position:absolute;inset:22%;border-radius:50%;background:#1d6370;box-shadow:0 0 0 8px var(--stitch),0 14px 24px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}.round b{font-size:44px;font-weight:900}
+.seat{position:absolute;width:50px;height:50px;margin:-25px;border-radius:50%;border:2px solid #eef7f6;background:var(--mat2);font-weight:900;left:calc(50% + var(--x)*42%);top:calc(50% + var(--y)*42%)}
+.seat.fill{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.asks h2{margin:0 0 2px;font-size:clamp(26px,3.5vw,40px)}
+.row{margin-top:18px}.row>label,.row>span{display:block;font-weight:700;margin-bottom:4px}
+input[type=range]{width:100%;max-width:420px;accent-color:var(--coral)}
+.toks{display:flex;flex-wrap:wrap;gap:8px}.tok{background:none;border:2px solid #eef7f655;border-radius:999px;padding:6px 14px}.tok[aria-pressed=true]{background:#eef7f6;color:var(--ink);border-color:#eef7f6}
+.q{width:100%;max-width:420px;border:0;border-radius:8px;padding:10px 14px;color:var(--ink)}
+.clear{background:none;border:0;text-decoration:underline}
+.count{margin:26px 0 14px;font-weight:700}
+.spread{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:30px 26px;perspective:900px}
+.box{text-decoration:none;display:block}.box .lid{display:block;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 var(--edge),0 4px 0 var(--edge),0 8px 0 var(--edge),0 18px 20px #0007;transition:transform .18s}
+.box svg{width:100%;height:auto;aspect-ratio:1}.box:hover .lid,.box:focus-visible .lid{transform:translateY(-8px) rotate(-1.500deg)}.box p{margin:14px 0 0;line-height:1.3}.box b{display:block;font-size:18px}
+.sheet{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(14px,3vw,26px)}
+.sheet a{color:var(--ink)}.sheet :focus-visible,.sheet:focus-visible{outline-color:var(--coral)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.facts div{background:#e8f1f0;border-radius:8px;padding:8px 10px}.facts dt{font-size:13px}
+h1{font-size:clamp(30px,5vw,52px);margin-top:0}
+.around{display:flex;flex-wrap:wrap;gap:30px;align-items:flex-start;margin:18px 0 34px}.around .box{width:170px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start;margin-top:20px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}.shop .sheet svg{width:100%;height:auto;border-radius:8px}
+.price{display:block;background:var(--ink);color:#fff!important;border-radius:8px;text-align:center;padding:9px;margin-top:8px;text-decoration:none;font-weight:700}
+@media(max-width:820px){.top,.layout,.two{grid-template-columns:minmax(0,1fr)}.spread{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}.around .box{width:calc(50% - 15px)}}
+</style></head><body>
+<header><a class="brand" href="#collection">Potatoverse</a><nav><a data-nav="collection" href="#collection">The table</a><a data-nav="wishlist" href="#wishlist">Wish list</a></nav></header>
+<main>
+<div data-screen="collection">
+<section class="top" aria-label="Filters">
+<div class="table" role="group" aria-label="How many players"><div class="round" id="round"></div></div>
+<div class="asks"><h2>Who is at the table?</h2><p>Take a seat for each player and see what fits.</p>
+<div class="row"><label for="time">Time: <output id="timeout"></output></label><input type="range" id="time" min="0" max="3" value="3"></div>
+<div class="row"><span>Complexity</span><div class="toks" data-f="complexity"></div></div>
+<div class="row"><span>Kind</span><div class="toks" data-f="kind"></div></div>
+<div class="row"><input class="q" id="q" type="search" placeholder="Search by name or designer" aria-label="Search"></div></div>
+</section>
+<div class="count"><span id="count" aria-live="polite"></span> <button class="clear" id="reset">Clear filters</button></div>
+<div class="spread" id="spread"></div>
+</div>
+<article data-screen="game" id="game"></article>
+<div data-screen="wishlist"><h1>Wish list</h1><p>What you would like to see on the table next.</p><div class="shop" id="wish"></div></div>
+</main>
+<script>/* Sample data. All titles, people and publishers are invented. */
+const KIND={base:'Base game',expansion:'Expansion',variant:'Variant',travel_pack:'Travel pack',accessory:'Accessory',other:'Other'};
+const VTYPE={tutorial:'How to play',gameplay:'Watch a game',review:'Reviews',other:'Popular extras'};
+function G(id,title,kind,parent,year,p,t,age,cx,art,pal,shelf,cats,mech,pub,des,desc,cond,notes){
+ const slug='https://example.com/games/'+id;
+ return {id,title,kind,parent,year,minPlayers:p[0],maxPlayers:p[1],minPlayTime:t[0],maxPlayTime:t[1],minAge:age,complexity:cx,art,pal,color:pal[0],shelfLocation:shelf,categories:cats,mechanics:mech,publishers:[pub],designers:des,description:desc,condition:cond,notes,
+ photos:[{view:'box',label:'Box front (cover)'},{view:'table',label:'Set up on the table'},{view:'bits',label:'Components'}],
+ rulebooks:[{label:'Rulebook',url:slug+'/rules-en.pdf',language:'English'},{label:kind==='base'?'Quick reference':'Add-on sheet',url:slug+'/reference.pdf',language:'English'},...(cx>2?[{label:'Spielregeln',url:slug+'/rules-de.pdf',language:'German'}]:[])],
+ videos:[{type:'tutorial',title:'Learn '+title+' in 10 minutes'},{type:'tutorial',title:'First-game mistakes to avoid'},{type:'gameplay',title:'Full playthrough at '+p[1]+' players'},{type:'review',title:'Is '+title+' worth the shelf space?'},{type:'other',title:'The most-watched '+title+' moments'}].map((v,i)=>({...v,url:slug+'/video-'+(i+1)}))};
+}
+const DATA=[
+G('crown','Crownfall','base',null,2021,[2,4],[60,90],10,3,'castle',['#8fc3e8','#1d2a52','#e4573d','#f6c445'],'A1',['Strategy','Fantasy'],['Area control','Hand management'],'Side Table Games',['R. Aldana','M. Okoro'],'Rival houses fight for a valley of hill forts. Claim tiles, raise towers and hold the old crown road.','Very good','One tower piece replaced.'),
+G('flood','Crownfall: Flooded Keep','expansion','crown',2022,[2,5],[75,120],12,4,'flood',['#1f4e79','#ffffff','#56b3c4','#f6c445'],'A1',['Strategy'],['Area control','Tide track'],'Side Table Games',['R. Aldana'],'The river breaks its banks. Adds a fifth house, a rising water track and sixteen event cards.','Like new','Sleeved.'),
+G('pocket','Crownfall Pocket','travel_pack','crown',2023,[2,2],[20,30],8,2,'pocket',['#f2b33d','#2b1b4a','#ffffff','#d6426b'],'Bag',['Card game'],['Hand management'],'Side Table Games',['M. Okoro'],'The siege shrunk to 36 cards and a tin, sized for train tables.','Good','Lives in the travel bag.'),
+G('duel','Crownfall: Duel','variant','crown',2023,[2,2],[30,45],10,2,'duel',['#b8325a','#ffffff','#2b2f77','#ffd166'],'A1',['Abstract'],['Area control'],'Side Table Games',['L. Verne'],'A narrow board and rules for when only two rivals turn up.','Like new',''),
+G('iron','Iron Valley','base',null,2019,[3,6],[45,75],8,2,'rail',['#2f8f6b','#ffffff','#ffcf4a','#173f35'],'B2',['Family','Trains'],['Set collection','Route building'],'Linen & Oak',['S. Iyer'],'Lay track between mill towns and deliver your freight before rivals block the pass.','Good','Box corner taped.'),
+G('coast','Iron Valley: Coast Line','expansion','iron',2020,[3,6],[60,90],10,3,'coast',['#f4e9d8','#17456b','#e4573d','#4aa3c7'],'B2',['Trains'],['Route building','Delivery'],'Linen & Oak',['S. Iyer'],'A second map with ferries, harbours and tide-locked stations.','Very good',''),
+G('vault','Glass Vault','base',null,2024,[2,8],[15,20],8,1,'vault',['#3b2766','#f5d76e','#6fe0d2','#ffffff'],'C1',['Party','Bluffing'],['Hidden roles'],'Third Eye Press',['J. Mbeki'],'Someone at the table has the key. Accuse fast and bluff faster.','Like new','Great opener.'),
+G('tide','Tidewright','base',null,2018,[1,4],[90,150],14,5,'sail',['#e8603c','#10264a','#fff4e0','#2a9d8f'],'A2',['Strategy','Economic'],['Worker placement','Resource management'],'Northlight Editions',['A. Kowalski','P. Sato'],'Build a shipwrights\' guild across a century of storms and contracts.','Very good','Allow an evening.'),
+G('lamps','Night Lanterns','base',null,2022,[1,2],[20,40],10,2,'lanterns',['#141c45','#ffd98a','#ff8c42','#7b8cde'],'C2',['Puzzle'],['Tile placement'],'Third Eye Press',['N. Haddad'],'Place lanterns so every courtyard in the old town is lit.','Like new','Solo favourite.'),
+G('fire','Firebreak','base',null,2020,[1,5],[45,60],12,3,'fire',['#e9ecef','#20302a','#2d6a4f','#ef5d2f'],'B1',['Cooperative'],['Action points','Deck building'],'Northlight Editions',['P. Sato'],'Work together to cut lines and stop a forest fire before it reaches town.','Fair','Two cards creased.'),
+G('tray','Felt Dice Tray','accessory',null,2023,[1,8],[5,240],3,1,'tray',['#5a6b7d','#ffffff','#2a9d8f','#f6c445'],'C1',['Accessory'],['Dice rolling'],'Linen & Oak',['Studio team'],'A fold-flat stitched tray that keeps dice on the table.','Good','')
+];
+const W=(title,kind,note,priority,players,art,pal,links)=>({title,kind,note,priority,players,art,pal,links});
+const WISH=[
+W('Orchard Court','base','Saw it at the June meetup.','Most wanted','2 to 5','orchard',['#bfe3c0','#23402f','#d6426b','#3f8f5b'],[['Second Table Games','https://example.com/shop/orchard-court'],['Meeple Market','https://example.org/orchard-court']]),
+W('Iron Valley: Night Mail','expansion','Completes the rail set.','Wanted','3 to 6','mail',['#22305e','#ffffff','#ffcf4a','#8fc3e8'],[['Meeple Market','https://example.org/night-mail']]),
+W('Glass Vault: Pocket','travel_pack','Small enough for the March flight.','Wanted','2 to 4','vault',['#0f6e74','#ffffff','#ffd166','#e8f7f5'],[['Second Table Games','https://example.com/shop/vault-pocket'],['Corner Shelf','https://example.com/corner/vault-pocket']]),
+W('Walnut Token Set','accessory','Only if on sale.','Someday','Any','tokens',['#d9dde6','#1c2233','#7a4fb5','#2a9d8f'],[['Corner Shelf','https://example.com/corner/tokens']])
+];
+const byId=id=>DATA.find(g=>g.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const players=g=>g.minPlayers===g.maxPlayers?''+g.minPlayers:g.minPlayers+' to '+g.maxPlayers;
+const ptime=g=>g.minPlayTime===g.maxPlayTime?g.minPlayTime+' min':g.minPlayTime+' to '+g.maxPlayTime+' min';
+/* one filter state, shared by every control */
+const F={q:'',players:0,time:0,kind:'',complexity:0};
+function match(g){
+ if(F.q&&!(g.title+' '+g.categories+' '+g.mechanics+' '+g.publishers+' '+g.designers).toLowerCase().includes(F.q.toLowerCase()))return false;
+ if(F.players&&(F.players>=6?g.maxPlayers<6:(g.minPlayers>F.players||g.maxPlayers<F.players)))return false;
+ if(F.time&&g.maxPlayTime>F.time)return false;
+ if(F.kind&&g.kind!==F.kind)return false;
+ if(F.complexity&&g.complexity!==F.complexity)return false;
+ return true;
+}
+function related(g){
+ const root=g.parent?byId(g.parent):g;
+ return DATA.filter(x=>x.id!==g.id&&(x.id===root.id||x.parent===root.id));
+}
+/* original box art: one composition per game, drawn in SVG */
+const R=(x,y,w,h,f,x2='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" '+x2+'/>';
+const C=(x,y,r,f,x2='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+x2+'/>';
+const P=(d,f,x2='')=>'<path d="'+d+'" fill="'+f+'" '+x2+'/>';
+const L=(d,s,w,x2='')=>'<path d="'+d+'" fill="none" stroke="'+s+'" stroke-width="'+w+'" '+x2+'/>';
+const hex=(x,y,r,f,x2='')=>P('M'+[0,1,2,3,4,5].map(i=>(x+r*Math.cos(i*Math.PI/3)).toFixed(1)+' '+(y+r*Math.sin(i*Math.PI/3)).toFixed(1)).join('L')+'Z',f,x2);
+const tower=(x,y,c,i)=>R(x,y,22,46,c)+R(x-3,y-7,7,9,c)+R(x+7.5,y-7,7,9,c)+R(x+18,y-7,7,9,c)+R(x+8,y+14,6,12,i);
+const meeple=(x,y,s,f)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="'+f+'" d="M12 1a5 5 0 0 1 3 9c5 .5 9 3 9 5.500 0 2-3 2.500-5 2.500l4 8h-8l-3-6-3 6H1l4-8c-2 0-5-.5-5-2.500 0-2.500 4-5 9-5.500a5 5 0 0 1 3-9z"/>';
+const die=(x,y,s,f,d)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+R(0,0,40,40,f,'rx="9"')+C(11,11,4,d)+C(20,20,4,d)+C(29,29,4,d)+'</g>';
+const SCENE={
+castle:([b,i,a,y])=>C(150,52,24,y)+[[30,140],[72,164],[114,140],[156,164],[198,140],[-12,164],[30,188],[114,188],[198,188],[72,116],[156,116]].map((p,n)=>hex(p[0],p[1],27,['#4d9a5c','#77b255','#2f7d55'][n%3],'stroke="'+b+'" stroke-width="2"')).join('')+tower(61,74,a,i)+tower(92,58,i,y)+tower(123,80,a,i)+P('M103 51V28l22 7-22 8z',a),
+flood:([b,i,a,y])=>C(46,44,18,y)+tower(56,66,i,b)+tower(92,46,i,b)+tower(128,76,i,b)+[0,1,2,3].map(n=>L('M-20 '+(108+n*22)+'q30-18 60 0t60 0 60 0 60 0',n%2?i:a,11,'opacity="'+(1-n*.12)+'"')).join(''),
+pocket:([b,i,a,y])=>[-24,0,24].map((r,n)=>'<g transform="rotate('+r+' 100 190)">'+R(64,44,72,108,n===1?a:y,'rx="9" stroke="'+i+'" stroke-width="4"')+'</g>').join('')+P('M78 108l4-36 12 16 6-24 6 24 12-16 4 36z',i),
+duel:([b,i,a,y])=>P('M0 200L200 0v200z',a)+P('M32 34h56v34q-4 28-28 40-24-12-28-40z',i)+P('M112 92h56v34q-4 28-28 40-24-12-28-40z',y)+C(60,64,12,b)+hex(140,122,14,a),
+rail:([b,i,a,y])=>L('M-10 150C50 150 40 60 100 66s50 80 110 30',y,22)+L('M-10 150C50 150 40 60 100 66s50 80 110 30',i,14,'stroke-dasharray="4 9"')+L('M30 210C40 150 130 170 140 100S170 20 210 10',a,7)+[[31,128],[100,66],[140,103]].map(p=>C(p[0],p[1],11,i,'stroke="'+y+'" stroke-width="5"')).join(''),
+coast:([b,i,a,y])=>P('M200 0H118c-30 40 26 62-6 98s10 62-28 102h116z',y)+[60,110,155].map(h=>L('M135 '+h+'q9-8 18 0t18 0',b,4)).join('')+L('M0 62C60 70 70 130 98 150',i,9,'stroke-dasharray="11 7"')+P('M46 150l8-64h16l8 64z',a)+R(52,72,20,15,i)+P('M48 72l14-14 14 14z',a)+R(50,104,24,9,b),
+vault:([b,i,a,y])=>[78,60,42].map((r,n)=>C(100,92,r,'none','stroke="'+[i,a,i][n]+'" stroke-width="'+[5,12,4]+'" '+(n===1?'stroke-dasharray="6 10"':''))).join('')+P('M100 62l26 30-26 30-26-30z',a)+P('M100 62l26 30h-52z',y,'opacity=".75"'),
+sail:([b,i,a,y])=>C(100,96,66,y)+P('M104 24v100H52q14-62 52-100z',a)+P('M112 48q34 30 36 76h-36z',a,'opacity=".8"')+P('M42 130h120q-12 24-38 24H74q-24-2-32-24z',i)+[154,170,186].map((h,n)=>L('M-10 '+h+'q20-12 40 0t40 0 40 0 40 0 40 0 40 0',n%2?a:i,6)).join(''),
+lanterns:([b,i,a,y])=>[0,1,2,3].map(r=>[0,1,2,3].map(c=>{const on=(r*3+c*5)%4===1;return (on?C(40+c*40,34+r*34,25,a,'opacity=".3"'):'')+R(26+c*40,20+r*34,28,28,on?i:y,'rx="'+(on?14:3)+'" opacity="'+(on?1:.28)+'"')}).join('')).join(''),
+fire:([b,i,a,y])=>[[24,40],[58,28],[36,78],[76,66],[20,118],[62,108],[44,146],[96,36],[92,132]].map(p=>P('M'+p[0]+' '+(p[1]-20)+'l15 32h-30z',a)).join('')+[[140,58,1.3],[172,100,1],[134,118,.8],[176,40,.7]].map(p=>'<g transform="translate('+p[0]+' '+p[1]+') scale('+p[2]+')">'+P('M0-32C22-8 22 24 0 26-22 24-20-2-8-12q2 12 8 12C8-8-6-18 0-32z',y)+'</g>').join('')+L('M122 0L96 76l20 40-24 90',i,8,'stroke-dasharray="14 8"'),
+tray:([b,i,a,y])=>P('M40 34h120l24 24v90l-24 24H40l-24-24V58z',a)+R(40,58,120,90,i,'opacity=".16"')+L('M44 42h112l20 20v82l-20 20H44l-20-20V62z',i,2,'stroke-dasharray="5 5"')+die(54,70,1.2,i,b)+die(108,92,1,y,b),
+orchard:([b,i,a,y])=>[[46,70],[104,56],[160,78]].map(p=>R(p[0]-5,p[1]+20,10,60,i)+C(p[0],p[1],34,y)+C(p[0]-10,p[1]-6,6,a)+C(p[0]+13,p[1]+10,6,a)).join('')+R(0,150,200,50,i,'opacity=".25"'),
+mail:([b,i,a,y])=>C(148,48,26,a)+C(137,40,23,b)+R(48,74,104,66,i,'rx="6"')+L('M48 78l52 36 52-36',b,6)+L('M0 166h200',y,6)+L('M0 166h200',i,14,'stroke-dasharray="4 14" opacity=".4"'),
+tokens:([b,i,a,y])=>[[70,80,a],[130,66,y],[112,122,i],[58,130,y],[150,116,a]].map(p=>C(p[0],p[1]+6,28,i,'opacity=".3"')+C(p[0],p[1],28,p[2])+hex(p[0],p[1],13,b)).join('')
+};
+/* title treatment differs per box: [family, weight, letter spacing] */
+const TYPE={serif:["Georgia,'Times New Roman',serif",700,0],slab:["'Rockwell','Roboto Slab',Georgia,serif",800,0],narrow:["'Avenir Next Condensed','Arial Narrow',sans-serif",800,1],round:["'Arial Rounded MT Bold','Trebuchet MS',sans-serif",800,0],wide:["Futura,'Century Gothic',sans-serif",700,2]};
+const FACE={castle:'serif',flood:'serif',pocket:'round',duel:'slab',rail:'slab',coast:'narrow',vault:'wide',sail:'serif',lanterns:'wide',fire:'narrow',tray:'round',orchard:'serif',mail:'narrow',tokens:'round'};
+function art(g,view='box',title=true){
+ const [b,i,a,y]=g.pal;let body,bg=b;
+ if(view==='table'){bg='#3d5a73';body=R(22,30,156,140,'#f2f4f7','rx="6"')+[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>hex(50+c*26,56+r*30+(c%2)*15,15,[b,a,y,'#cfd6de'][(r*2+c)%4],'stroke="#f2f4f7" stroke-width="2"')).join('')).join('')+meeple(36,70,1.1,i)+meeple(128,112,1.1,a)+die(150,142,.8,'#fff','#222')}
+ else if(view==='bits'){bg='#d5dbe3';body=[0,1,2].map(n=>'<g transform="rotate('+(n*14-14)+' '+(60+n*30)+' 120)">'+R(34+n*34,24,54,78,[b,a,y][n],'rx="7" stroke="#fff" stroke-width="4"')+'</g>').join('')+meeple(24,122,1.7,a)+meeple(70,140,1.4,y)+R(122,128,20,20,b,'rx="2"')+R(146,146,20,20,a,'rx="2"')+die(140,96,1,'#fff','#222')}
+ else body=SCENE[g.art](g.pal);
+ let cap='';
+ if(title&&view==='box'){const [fam,w,ls]=TYPE[FACE[g.art]],parts=g.title.split(': '),main=parts[0],size=Math.min(25,300/main.length);
+  cap=R(0,158,200,42,i)+'<g fill="'+b+'" text-anchor="middle" font-family="'+fam+'" font-weight="'+w+'" letter-spacing="'+ls+'">'+(parts[1]?'<text x="100" y="177" font-size="'+Math.min(19,size)+'">'+esc(main)+'</text><text x="100" y="193" font-size="12">'+esc(parts[1])+'</text>':'<text x="100" y="187" font-size="'+size+'">'+esc(main)+'</text>')+'</g>';}
+ return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+esc(g.title)+' box art">'+R(0,0,200,200,bg)+body+cap+'</svg>';
+}
+function gallery(g){
+ return '<div class="gallery"><figure class="shot">'+art(g)+'</figure><div class="thumbs">'+g.photos.map((p,i)=>'<button type="button" data-view="'+p.view+'" data-id="'+g.id+'" aria-pressed="'+!i+'" aria-label="'+p.label+'">'+art(g,p.view,false)+'</button>').join('')+'</div></div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.thumbs button');if(!b)return;
+ b.closest('.gallery').querySelector('.shot').innerHTML=art(byId(b.dataset.id),b.dataset.view);
+ b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+const rulebooks=g=>'<ul class="rules">'+g.rulebooks.map(r=>'<li><a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.label)+'</a> <span>'+r.language+', PDF</span></li>').join('')+'</ul>';
+const videos=g=>'<div class="vgroups">'+Object.keys(VTYPE).map(t=>'<section class="vgroup"><h3>'+VTYPE[t]+'</h3>'+g.videos.filter(v=>v.type===t).map(v=>'<a class="video" href="'+v.url+'" target="_blank" rel="noopener"><span class="vthumb"><svg viewBox="0 0 32 18" aria-hidden="true"><rect width="32" height="18" fill="'+g.color+'"/><path d="M13 5l8 4-8 4z" fill="#fff"/></svg></span><span>'+esc(v.title)+'<small>Placeholder link</small></span></a>').join('')+'</section>').join('')+'</div>';
+const facts=g=>[['Players',players(g)],['Play time',ptime(g)],['Age',g.minAge+' and up'],['Complexity',g.complexity+' of 5'],['Year',g.year],['Kind',KIND[g.kind]],['Publisher',g.publishers.join(', ')],['Designers',g.designers.join(', ')],['Categories',g.categories.join(', ')],['Mechanics',g.mechanics.join(', ')],['Condition',g.condition],['Shelf',g.shelfLocation],['Notes',g.notes||'None yet']];
+const factList=(g,skip=0)=>'<dl class="facts">'+facts(g).slice(skip).map(f=>'<div><dt>'+f[0]+'</dt><dd>'+esc(f[1])+'</dd></div>').join('')+'</dl>';
+/* views: #collection, #game/<id>, #wishlist */
+function route(renderGame){
+ function go(){
+  const [v,id]=location.hash.slice(1).split('/');
+  const view=v==='game'&&byId(id)?'game':v==='wishlist'?'wishlist':'collection';
+  document.querySelectorAll('[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==view);
+  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===(view==='game'?'collection':view)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(view==='game')renderGame(byId(id));
+  document.body.dataset.at=view;
+  window.scrollTo(0,0);
+  window.dispatchEvent(new Event('viewchange'));
+ }
+ addEventListener('hashchange',go);go();
+}
+
+const $=id=>document.getElementById(id),TIMES=[30,60,90,0],TL=['30 minutes or less','1 hour or less','90 minutes or less','no limit'];
+document.querySelector('.table').insertAdjacentHTML('beforeend',[1,2,3,4,5,6].map(n=>{const a=(n-1)*Math.PI/3-Math.PI/2;return '<button type="button" class="seat" data-n="'+n+'" aria-pressed="false" aria-label="'+(n===6?'6 or more':n)+' players" style="--x:'+Math.cos(a).toFixed(3)+';--y:'+Math.sin(a).toFixed(3)+'">'+(n===6?'6+':n)+'</button>'}).join(''));
+const OPTS={complexity:[1,2,3,4,5].map(n=>[n,n+' of 5']),kind:Object.entries(KIND)};
+document.querySelectorAll('.toks').forEach(s=>s.innerHTML=OPTS[s.dataset.f].map(o=>'<button type="button" class="tok" data-v="'+o[0]+'">'+o[1]+'</button>').join(''));
+const box=g=>'<a class="box" href="#game/'+g.id+'" style="--edge:'+g.pal[1]+'"><span class="lid">'+art(g)+'</span><p><b>'+esc(g.title)+'</b>'+players(g)+' players, '+ptime(g)+'</p></a>';
+function draw(){
+ const l=DATA.filter(match);
+ $('count').textContent=l.length?l.length+' of '+DATA.length+' games fit this table.':'Nothing fits this table. Try fewer seats or more time.';
+ $('spread').innerHTML=l.map(box).join('');
+ $('round').innerHTML=F.players?'<b>'+(F.players===6?'6+':F.players)+'</b>player'+(F.players>1?'s':''):'<b>'+l.length+'</b>games';
+ document.querySelectorAll('.seat').forEach(s=>{s.classList.toggle('fill',+s.dataset.n<=F.players);s.setAttribute('aria-pressed',+s.dataset.n===F.players)});
+ document.querySelectorAll('.tok').forEach(b=>b.setAttribute('aria-pressed',String(F[b.parentNode.dataset.f])===b.dataset.v));
+ $('timeout').textContent=TL[$('time').value];
+}
+document.addEventListener('click',e=>{const s=e.target.closest('.seat'),b=e.target.closest('.tok');
+ if(s){const n=+s.dataset.n;F.players=F.players===n?0:n;draw();}
+ if(b){const k=b.parentNode.dataset.f,v=k==='kind'?b.dataset.v:+b.dataset.v;F[k]=F[k]===v?(k==='kind'?'':0):v;draw();}});
+$('time').oninput=e=>{F.time=TIMES[e.target.value];draw();};
+$('q').oninput=e=>{F.q=e.target.value;draw();};
+$('reset').onclick=()=>{Object.assign(F,{q:'',players:0,time:0,kind:'',complexity:0});$('q').value='';$('time').value=3;draw();};
+$('wish').innerHTML=WISH.map(w=>'<section class="sheet">'+art(w)+'<h2>'+esc(w.title)+'</h2><p>'+KIND[w.kind]+', '+w.players+' players<br>'+w.priority+'. '+w.note+'</p>'+w.links.map(l=>'<a class="price" href="'+l[1]+'" target="_blank" rel="noopener">Shop at '+l[0]+'</a>').join('')+'</section>').join('');
+draw();
+route(g=>{const r=related(g);$('game').innerHTML='<p><a href="#collection">Back to the table</a></p><div class="layout"><div class="sheet">'+gallery(g)+'</div><div class="sheet"><h1>'+esc(g.title)+'</h1><p>'+g.description+'</p>'+factList(g)+'</div></div>'+
+'<h2>Set out alongside it</h2>'+(r.length?'<div class="around">'+r.map(x=>'<a class="box" href="#game/'+x.id+'" style="--edge:'+x.pal[1]+'"><span class="lid">'+art(x)+'</span><p><b>'+esc(x.title)+'</b>'+KIND[x.kind]+'</p></a>').join('')+'</div>':'<p>No expansions, variants or travel packs added yet.</p>')+'<div class="two"><section class="sheet"><h2>Rulebooks</h2>'+rulebooks(g)+'</section><section class="sheet"><h2>Videos</h2>'+videos(g)+'</section></div>';});
+</script></body></html>

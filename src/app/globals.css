@@ -53,6 +53,12 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; min-w
 .tabs a[aria-current] { padding-left: 16px; box-shadow: inset 6px 0 0 #0004; }
 
 /* Collection */
+.search { position: sticky; top: 0; z-index: 4; padding: 10px 0; background: var(--paper); }
+.bar { display: flex; gap: 10px; }
+.bar input { flex: 1; min-width: 0; }
+.bar .button { flex: none; white-space: nowrap; }
+.setup[hidden] { display: none; }
+.setup { margin-top: 10px; max-height: calc(100dvh - 160px); overflow-y: auto; }
 .setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 20px; background: var(--wash); border-left: 8px solid var(--yellow); }
 .setup .wide { grid-column: 1 / -1; }
 .setup .check { flex-direction: row; align-items: center; gap: 10px; cursor: pointer; }

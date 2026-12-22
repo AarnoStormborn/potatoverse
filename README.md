@@ -1,8 +1,8 @@
-# Potatoverse
+# potatoverse
 
 A home for your board game collection: what you own, what goes with what, and what you want next.
 
-![The Potatoverse collection page](docs/screenshot.jpg)
+![The potatoverse collection page](docs/screenshot.jpg)
 
 ## Features
 

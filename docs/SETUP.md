@@ -1,4 +1,4 @@
-# Potatoverse
+# potatoverse
 
 A single-user inventory for a board game collection. Next.js (App Router), TypeScript,
 Turso (libSQL, which is SQLite) with Drizzle.

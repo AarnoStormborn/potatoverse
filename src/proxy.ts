@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isPublicRead } from "@/server/access";
 import { isAuthenticated } from "@/server/auth";
 
 export function proxy(request: NextRequest) {
-  if (isAuthenticated(request)) return NextResponse.next();
   const { pathname, search } = request.nextUrl;
+  if (isPublicRead(request.method, pathname) || isAuthenticated(request)) return NextResponse.next();
   if (pathname.startsWith("/api/")) return Response.json({ error: "Sign in required" }, { status: 401 });
   const login = new URL("/login", request.url);
   if (pathname !== "/") login.searchParams.set("next", pathname + search);

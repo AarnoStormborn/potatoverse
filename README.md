@@ -12,5 +12,6 @@ A home for your board game collection: what you own, what goes with what, and wh
 - Save rulebook links, how-to-play videos and gameplays with each game
 - Write notes on any game or expansion
 - Keep a wish list with links to shops
-- Private sign-in, on desktop and phone
+- Share the collection by link; only you can change it or see the wish list
+- Works on desktop and phone
 - Let your AI assistant add and update games for you

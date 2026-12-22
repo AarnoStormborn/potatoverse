@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useSignedIn } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { api } from "@/lib/api-client";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
@@ -34,6 +35,7 @@ const AGES: Choice[] = [6, 8, 10, 12, 14, 16].map((n) => [String(n), `${n} years
 
 export function Collection() {
   const router = useRouter();
+  const signedIn = useSignedIn();
   // The page URL is the filter state, so filtered views can be bookmarked.
   const query = useSearchParams().toString();
   const params = new URLSearchParams(query);
@@ -182,7 +184,7 @@ export function Collection() {
           </div>
           {page.total === 0 && (
             <p>
-              Nothing matches. Clear a filter, or <Link href="/items/new">add a game</Link>.
+              Nothing matches. Clear a filter{signedIn && <>, or <Link href="/items/new">add a game</Link></>}.
             </p>
           )}
           <ul className="parts">

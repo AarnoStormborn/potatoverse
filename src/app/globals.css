@@ -49,6 +49,7 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; min-w
 .tabs a { writing-mode: vertical-rl; padding: 18px 10px; border-radius: 0 10px 10px 0; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; }
 .tabs a[href="/wishlist"] { background: #1f7a52; }
 .tabs a[href="/items/new"] { background: var(--ink); }
+.tabs a[href="/login"] { background: #526070; }
 .tabs a[aria-current] { padding-left: 16px; box-shadow: inset 6px 0 0 #0004; }
 
 /* Collection */

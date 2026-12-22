@@ -5,7 +5,8 @@ Turso (libSQL, which is SQLite) with Drizzle.
 
 ## Sign-in
 
-Everything needs the token in `POTATOVERSE_AUTH_TOKEN` (at least 16 characters). Locally, put it in
+Anyone can view the collection, including game details, photos and notes. Changing anything, the
+wish list and MCP need the token in `POTATOVERSE_AUTH_TOKEN` (at least 16 characters). Locally, put it in
 `.env.local` (see `.env.example`); when deployed, set it as an environment variable. The browser
 asks for it once and keeps a 30-day cookie. API clients send `Authorization: Bearer <token>`.
 Changing the token signs everyone out.

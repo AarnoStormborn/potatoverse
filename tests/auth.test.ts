@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { isPublicRead } from "@/server/access";
 import { createSession, isAuthenticated, isSession, isToken, SESSION_COOKIE, SESSION_SECONDS } from "@/server/auth";
 
 const TOKEN = "__TEST_VALUE__0123456789abcdef";
@@ -26,6 +27,22 @@ describe("auth", () => {
       process.env.POTATOVERSE_AUTH_TOKEN = value;
       expect(isToken(value)).toBe(false);
       expect(isSession(session)).toBe(false);
+    }
+  });
+});
+
+describe("public access", () => {
+  it("allows reading the collection", () => {
+    for (const path of ["/", "/items/3", "/api/items", "/api/items/3", "/api/items/3/notes", "/api/filters", "/api/uploads/ab-1.png"]) {
+      expect(isPublicRead("GET", path), path).toBe(true);
+    }
+  });
+  it("allows no writes, and keeps the wish list, editing and MCP private", () => {
+    for (const method of ["POST", "PATCH", "PUT", "DELETE", "OPTIONS"]) {
+      expect(isPublicRead(method, "/api/items/3"), method).toBe(false);
+    }
+    for (const path of ["/wishlist", "/items/new", "/items/3/edit", "/api/wishlist", "/api/wishlist/1", "/api/mcp", "/api/logout", "/api/items/3/other"]) {
+      expect(isPublicRead("GET", path), path).toBe(false);
     }
   });
 });

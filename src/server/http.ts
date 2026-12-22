@@ -1,3 +1,4 @@
+import { isPublicRead } from "./access";
 import { isAuthenticated } from "./auth";
 import { ApiError, notFound } from "./errors";
 
@@ -65,7 +66,8 @@ export function handle<C>(
     try {
       assertSameOrigin(request);
       // The proxy already checks this; repeated here so a matcher mistake cannot expose data.
-      if (!options.public && !isAuthenticated(request)) throw new ApiError(401, "Sign in required");
+      const open = options.public || isPublicRead(request.method, new URL(request.url).pathname);
+      if (!open && !isAuthenticated(request)) throw new ApiError(401, "Sign in required");
       return await fn(request, context);
     } catch (error) {
       if (error instanceof ApiError) {

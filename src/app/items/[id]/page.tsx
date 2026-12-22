@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
+import { useSignedIn } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
 import { api } from "@/lib/api-client";
@@ -12,6 +13,7 @@ import { useItem } from "@/lib/use-item";
 export default function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { item, error, reload } = useItem(id);
+  const signedIn = useSignedIn();
 
   if (error) {
     return (
@@ -53,9 +55,11 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
             )}
           </p>
         </div>
-        <Link className="button" href={`/items/${item.id}/edit`}>
-          Edit details
-        </Link>
+        {signedIn && (
+          <Link className="button" href={`/items/${item.id}/edit`}>
+            Edit details
+          </Link>
+        )}
       </div>
 
       <div className="spread">
@@ -72,7 +76,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
               ))}
             </dl>
           ) : (
-            <p className="muted">No details yet. Use “Edit details” to add them.</p>
+            <p className="muted">No details yet.</p>
           )}
         </div>
       </div>
@@ -89,6 +93,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
 function Relatives({ item }: { item: ItemDetail }) {
   const [family, setFamily] = useState<ItemDetail["children"]>([]);
   const [error, setError] = useState("");
+  const signedIn = useSignedIn();
   const parentId = item.parent?.id;
 
   useEffect(() => {
@@ -101,11 +106,13 @@ function Relatives({ item }: { item: ItemDetail }) {
 
   const relatives = [...family, ...item.children].filter((r) => r.id !== item.id);
 
+  if (!signedIn && relatives.length === 0 && !error) return null;
+
   return (
     <section className="section">
       <header>
         <h2>Expansions and relatives</h2>
-        {!item.parent && (
+        {signedIn && !item.parent && (
           <Link className="button secondary small" href={`/items/new?parent=${item.id}`}>
             Add expansion or variant
           </Link>

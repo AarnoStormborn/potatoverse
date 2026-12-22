@@ -2,30 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSignedIn } from "@/components/Auth";
 
 export function Tabs() {
+  const signedIn = useSignedIn();
   const path = usePathname();
-  const current = path === "/items/new" ? "add" : path === "/wishlist" ? "wishlist" : "collection";
+  const current =
+    path === "/items/new" ? "add" : path === "/wishlist" ? "wishlist" : path === "/login" ? "login" : "collection";
   const mark = (tab: string) => (tab === current ? "page" : undefined);
-  if (path === "/login") return null;
   async function signOut() {
     await fetch("/api/logout", { method: "POST" });
-    window.location.assign("/login");
+    window.location.assign("/");
   }
   return (
     <nav className="tabs" aria-label="Sections">
       <Link href="/" aria-current={mark("collection")}>
         Collection
       </Link>
-      <Link href="/wishlist" aria-current={mark("wishlist")}>
-        Wish list
-      </Link>
-      <Link href="/items/new" aria-current={mark("add")}>
-        Add a game
-      </Link>
-      <button type="button" onClick={signOut}>
-        Sign out
-      </button>
+      {signedIn ? (
+        <>
+          <Link href="/wishlist" aria-current={mark("wishlist")}>
+            Wish list
+          </Link>
+          <Link href="/items/new" aria-current={mark("add")}>
+            Add a game
+          </Link>
+          <button type="button" onClick={signOut}>
+            Sign out
+          </button>
+        </>
+      ) : (
+        <Link href="/login" aria-current={mark("login")}>
+          Sign in
+        </Link>
+      )}
     </nav>
   );
 }

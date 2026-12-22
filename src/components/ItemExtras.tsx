@@ -2,6 +2,7 @@
 
 // Photos, rulebooks, videos and notes of a saved item. Each action saves immediately.
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useSignedIn } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { api, type LinkKind } from "@/lib/api-client";
 import { VIDEO_LABELS } from "@/lib/labels";
@@ -95,14 +96,18 @@ function Collectable<T extends Entry>({
   const { run, busy, alert } = useAction(reload);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const data = (form: FormData) => Object.fromEntries(form);
+  const signedIn = useSignedIn();
+  if (!signedIn && entries.length === 0) return null;
 
   return (
     <section className="section">
       <header>
         <h2>{heading}</h2>
-        <button className="button secondary small" type="button" onClick={() => setEditing("new")}>
-          Add {noun}
-        </button>
+        {signedIn && (
+          <button className="button secondary small" type="button" onClick={() => setEditing("new")}>
+            Add {noun}
+          </button>
+        )}
       </header>
       {alert}
       {entries.length === 0 && editing !== "new" && <p className="muted">{empty}</p>}
@@ -122,19 +127,21 @@ function Collectable<T extends Entry>({
           ) : (
             <li className="row" key={entry.id}>
               <div className="body">{show(entry)}</div>
-              <div className="actions">
-                <button className="button secondary small" type="button" onClick={() => setEditing(entry.id)}>
-                  Edit
-                </button>
-                <button
-                  className="button danger small"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => confirm(`Delete this ${noun}?`) && run(() => api.removeLink(item.id, kind, entry.id))}
-                >
-                  Delete
-                </button>
-              </div>
+              {signedIn && (
+                <div className="actions">
+                  <button className="button secondary small" type="button" onClick={() => setEditing(entry.id)}>
+                    Edit
+                  </button>
+                  <button
+                    className="button danger small"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => confirm(`Delete this ${noun}?`) && run(() => api.removeLink(item.id, kind, entry.id))}
+                  >
+                    Delete
+                  </button>
+                </div>
+              )}
             </li>
           ),
         )}
@@ -270,6 +277,7 @@ export function Videos({ item, reload }: { item: ItemDetail; reload: Reload }) {
 
 export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) {
   const { run, busy, alert } = useAction(reload);
+  const signedIn = useSignedIn();
   const [chosen, setChosen] = useState<number | null>(null);
   const [mode, setMode] = useState<"add" | "caption" | null>(null);
   const cover = item.photos.find((p) => p.isCover);
@@ -309,31 +317,33 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
           ))}
         </div>
       )}
-      <div className="actions">
-        <button className="button secondary small" type="button" onClick={() => setMode("add")}>
-          {cover ? "Add photo" : "Add cover image"}
-        </button>
-        {shown && (
-          <>
-            {!shown.isCover && (
-              <button className="button secondary small" type="button" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))}>
-                Make cover
+      {signedIn && (
+        <div className="actions">
+          <button className="button secondary small" type="button" onClick={() => setMode("add")}>
+            {cover ? "Add photo" : "Add cover image"}
+          </button>
+          {shown && (
+            <>
+              {!shown.isCover && (
+                <button className="button secondary small" type="button" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))}>
+                  Make cover
+                </button>
+              )}
+              <button className="button secondary small" type="button" onClick={() => setMode("caption")}>
+                Edit caption
               </button>
-            )}
-            <button className="button secondary small" type="button" onClick={() => setMode("caption")}>
-              Edit caption
-            </button>
-            <button
-              className="button danger small"
-              type="button"
-              disabled={busy}
-              onClick={() => confirm("Delete this photo?") && run(() => api.removePhoto(item.id, shown.id))}
-            >
-              Delete photo
-            </button>
-          </>
-        )}
-      </div>
+              <button
+                className="button danger small"
+                type="button"
+                disabled={busy}
+                onClick={() => confirm("Delete this photo?") && run(() => api.removePhoto(item.id, shown.id))}
+              >
+                Delete photo
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {alert}
       {mode === "add" && (
         <Editor submitLabel="Save photo" busy={busy} onSave={add} onCancel={() => setMode(null)}>

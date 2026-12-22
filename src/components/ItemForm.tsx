@@ -23,6 +23,11 @@ async function baseGames() {
   }
 }
 
+export type NewCover = { file: File } | { url: string } | null;
+
+// The server enforces the same limit; checking here avoids saving a game whose cover is then refused.
+const MAX_COVER_BYTES = 4 * 1024 * 1024;
+
 export function ItemForm({
   item,
   parentId = null,
@@ -30,7 +35,7 @@ export function ItemForm({
 }: {
   item?: ItemDetail;
   parentId?: number | null;
-  onSubmit: (payload: Record<string, unknown>) => Promise<void>;
+  onSubmit: (payload: Record<string, unknown>, cover: NewCover) => Promise<void>;
 }) {
   const [kind, setKind] = useState<ItemKind>(item?.kind ?? (parentId ? "expansion" : "base"));
   const [parent, setParent] = useState(String(item?.parentId ?? parentId ?? ""));
@@ -50,10 +55,14 @@ export function ItemForm({
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    const payload = formToPayload(new FormData(event.currentTarget));
+    const form = new FormData(event.currentTarget);
+    const payload = formToPayload(form);
     payload.parentId = kind === "base" || !parent ? null : Number(parent);
     try {
-      await onSubmit(payload);
+      const file = form.get("coverFile") as File | null;
+      const url = String(form.get("coverUrl") ?? "").trim();
+      if (file && file.size > MAX_COVER_BYTES) throw new Error("The cover image is larger than 4 MB.");
+      await onSubmit(payload, file?.size ? { file } : url ? { url } : null);
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -97,6 +106,19 @@ export function ItemForm({
           <textarea name="description" rows={5} defaultValue={item?.description ?? ""} />
         </label>
       </fieldset>
+      {!item && (
+        <fieldset>
+          <legend>Cover image</legend>
+          <label>
+            Image file (up to 4 MB)
+            <input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          </label>
+          <label>
+            Or image link
+            <input name="coverUrl" type="url" />
+          </label>
+        </fieldset>
+      )}
       <fieldset>
         <legend>At the table</legend>
         {NUMBER_FIELDS.map(([name, label]) => (

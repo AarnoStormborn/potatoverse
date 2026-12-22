@@ -12,6 +12,8 @@ export function Tabs() {
   const mark = (tab: string) => (tab === current ? "page" : undefined);
   async function signOut() {
     await fetch("/api/logout", { method: "POST" });
+    // A full load, so the server renders again with the new sign-in state.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }
   return (

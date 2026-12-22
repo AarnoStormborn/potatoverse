@@ -12,7 +12,7 @@ const sans = Fira_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "600"]
 const serif = Literata({ subsets: ["latin", "latin-ext"], variable: "--serif" });
 
 export const metadata: Metadata = {
-  title: "Potatoverse",
+  title: "potatoverse",
   description: "Your board game collection",
 };
 
@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Tabs />
             <div className="page">
               <Link className="brand" href="/">
-                Potatoverse
+                potatoverse
               </Link>
               <main>{children}</main>
             </div>

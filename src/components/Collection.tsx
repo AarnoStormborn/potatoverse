@@ -42,6 +42,7 @@ export function Collection() {
   const [page, setPage] = useState<ItemPage | null>(null);
   const [options, setOptions] = useState<FilterOptions | null>(null);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
 
   const urlSearch = params.get("q") ?? "";
   const [search, setSearch] = useState(urlSearch);
@@ -129,40 +130,66 @@ export function Collection() {
 
   const advanced = ["age", "publisher", "designer", "category", "mechanic", "parent", "sort", "order"];
 
+  const filtering = ["players", "playTimeMax", "complexityMax", "kind", "related", ...advanced].filter(
+    (name) => name !== "sort" && name !== "order" && params.has(name),
+  ).length;
+
   return (
     <>
-      <form className="setup" role="search" onSubmit={(e) => e.preventDefault()}>
-        <label className="wide">
-          Search
-          <input type="search" value={search} onChange={(e) => type(e.target.value)} placeholder="Title, designer, note" />
-        </label>
-        {select("players", "Players", PLAYERS)}
-        {select("playTimeMax", "Play time", TIMES)}
-        {select("complexityMax", "Complexity", WEIGHTS)}
-        {select("kind", "Kind", ITEM_KINDS.map((k) => [k, KIND_LABELS[k]]))}
-        <label className="check wide">
+      <form
+        className="search"
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      >
+        <div className="bar">
           <input
-            type="checkbox"
-            checked={showRelated}
-            disabled={forced}
-            onChange={(e) => set("related", e.target.checked ? "1" : "")}
+            type="search"
+            aria-label="Search"
+            value={search}
+            onChange={(e) => type(e.target.value)}
+            placeholder="Search title, designer, note"
           />
-          Show expansions, variants and other related items
-        </label>
-        {options && (
-          <details className="more wide" open={advanced.some((name) => params.has(name)) || undefined}>
-            <summary>More filters and sorting</summary>
-            <div>
-              {select("age", "Youngest player", AGES)}
-              {TERM_FILTERS.map(([name, list, label]) => (
-                <div key={name}>{select(name, label, options[list].map((o) => [o.value, `${o.value} (${o.count})`]))}</div>
-              ))}
-              {select("parent", "Belongs to", options.parents.map((p) => [String(p.id), p.title]))}
-              {select("sort", "Sort by", SORT_FIELDS.map((s) => [s, SORT_LABELS[s]]), "Title")}
-              {select("order", "Order", [["desc", "Descending"]], "Ascending")}
-            </div>
-          </details>
-        )}
+          <button
+            type="button"
+            className="button secondary"
+            aria-expanded={open}
+            aria-controls="filters"
+            onClick={() => setOpen(!open)}
+          >
+            Filters{filtering > 0 && ` (${filtering})`}
+            <span aria-hidden="true">{open ? " ▴" : " ▾"}</span>
+          </button>
+        </div>
+        <div className="setup" id="filters" hidden={!open}>
+          {select("players", "Players", PLAYERS)}
+          {select("playTimeMax", "Play time", TIMES)}
+          {select("complexityMax", "Complexity", WEIGHTS)}
+          {select("kind", "Kind", ITEM_KINDS.map((k) => [k, KIND_LABELS[k]]))}
+          <label className="check wide">
+            <input
+              type="checkbox"
+              checked={showRelated}
+              disabled={forced}
+              onChange={(e) => set("related", e.target.checked ? "1" : "")}
+            />
+            Show expansions, variants and other related items
+          </label>
+          {options && (
+            <details className="more wide" open={advanced.some((name) => params.has(name)) || undefined}>
+              <summary>More filters and sorting</summary>
+              <div>
+                {select("age", "Youngest player", AGES)}
+                {TERM_FILTERS.map(([name, list, label]) => (
+                  <div key={name}>{select(name, label, options[list].map((o) => [o.value, `${o.value} (${o.count})`]))}</div>
+                ))}
+                {select("parent", "Belongs to", options.parents.map((p) => [String(p.id), p.title]))}
+                {select("sort", "Sort by", SORT_FIELDS.map((s) => [s, SORT_LABELS[s]]), "Title")}
+                {select("order", "Order", [["desc", "Descending"]], "Ascending")}
+              </div>
+            </details>
+          )}
+        </div>
       </form>
 
       {error && (

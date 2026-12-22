@@ -5,7 +5,7 @@ import type { Db } from "./db";
 import { ApiError } from "./errors";
 import { photoFiles } from "./schema";
 
-// Below Vercel's 4.5 MB request limit, leaving room for the multipart envelope.
+// Keeps each photo small: they are stored in the database and pass through the Worker's memory.
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 export const IMAGE_TYPES = {

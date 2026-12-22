@@ -18,6 +18,8 @@ async function baseGames(): Promise<Game[]> {
   }
 }
 
+const load = () => Promise.all([api.wishes(), baseGames()]);
+
 export default function WishListPage() {
   const [wishes, setWishes] = useState<Wish[] | null>(null);
   const [games, setGames] = useState<Game[]>([]);
@@ -26,15 +28,15 @@ export default function WishListPage() {
   const [moved, setMoved] = useState<Game | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const reload = useCallback(async () => {
-    const [list, owned] = await Promise.all([api.wishes(), baseGames()]);
+  const show = useCallback(([list, owned]: [Wish[], Game[]]) => {
     setWishes(list);
     setGames(owned);
   }, []);
+  const reload = useCallback(() => load().then(show), [show]);
 
   useEffect(() => {
-    reload().catch((e: Error) => setError(e.message));
-  }, [reload]);
+    load().then(show, (e: Error) => setError(e.message));
+  }, [show]);
 
   async function run(action: () => Promise<unknown>) {
     setError("");

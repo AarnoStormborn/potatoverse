@@ -80,6 +80,16 @@ Background and trade-offs are in [CLOUDFLARE.md](CLOUDFLARE.md).
 Always deploy with `pnpm run deploy`: it empties the `.env` values that OpenNext copies into the
 build. Running `opennextjs-cloudflare deploy` directly can upload your local secrets.
 
+### Deploy from GitHub
+
+`.github/workflows/ci.yml` runs lint, type check, tests and the Cloudflare build on every pull
+request. A merge to `main` runs the same checks, then deploys. It needs a GitHub environment named
+`production`, limited to `main`, with these secrets: `CLOUDFLARE_API_TOKEN` (from the "Edit
+Cloudflare Workers" template), `CLOUDFLARE_ACCOUNT_ID`, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+
+Migrations are applied just before the new code goes live, so keep schema changes compatible with
+the code that is already running.
+
 ### Preview locally
 
 `pnpm preview` runs the build in the Workers runtime. It needs a Turso database (use a test one, not
@@ -100,7 +110,7 @@ pnpm seed        # optional invented sample games (--reset wipes the collection 
 pnpm dev         # http://localhost:3000
 ```
 
-Production build on your own machine: `pnpm build && pnpm start`. Checks: `pnpm test`, `pnpm typecheck`.
+Production build on your own machine: `pnpm build && pnpm start`. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
 The server listens on 127.0.0.1 only. Set a sign-in token first (see below).
 

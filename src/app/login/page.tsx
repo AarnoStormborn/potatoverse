@@ -20,6 +20,7 @@ function Login() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token }),
       });
+      // A full load, so the server renders again with the new sign-in state.
       if (response.ok) return window.location.assign(destination(next, window.location.origin));
       setError((await response.json().catch(() => null))?.error ?? "Sign-in failed");
     } catch {

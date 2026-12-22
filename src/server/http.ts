@@ -65,7 +65,7 @@ export function handle<C>(
   return async (request: Request, context: C): Promise<Response> => {
     try {
       assertSameOrigin(request);
-      // The proxy already checks this; repeated here so a matcher mistake cannot expose data.
+      // The only access check for API routes. tests/routes.test.ts makes sure every route uses it.
       const open = options.public || isPublicRead(request.method, new URL(request.url).pathname);
       if (!open && !isAuthenticated(request)) throw new ApiError(401, "Sign in required");
       return await fn(request, context);

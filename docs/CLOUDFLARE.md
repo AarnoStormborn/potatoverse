@@ -1,6 +1,6 @@
 # Moving the deployment from Vercel to Cloudflare
 
-Plan only; nothing here is implemented yet. Based on Cloudflare, OpenNext and Turso docs read on
+The trial (step 1) is done on the `cloudflare` branch. Based on Cloudflare, OpenNext and Turso docs read on
 2026-12-23.
 
 ## Decisions
@@ -11,6 +11,18 @@ Plan only; nothing here is implemented yet. Based on Cloudflare, OpenNext and Tu
 | Database | Keep Turso | No data or schema change. D1 would need photos moved to R2 (2 MB row limit) and the transactions rewritten. |
 | `proxy.ts` | Remove it | Its support in OpenNext is experimental. The API already checks every request itself. |
 | Plan | Start on Free, expect Paid ($5/month) | Free allows 10 ms CPU per request, which server-rendered Next.js may exceed. Measure first. |
+
+## Trial results (2026-12-23)
+
+`pnpm preview` against a test Turso database: sign-in, read-only mode, writes in transactions, a 1 MB
+photo upload and MCP all work. Upload size is 1.2 MB compressed. Two things needed fixing:
+
+- MCP failed until `@modelcontextprotocol/server` joined `serverExternalPackages`.
+- OpenNext copies `.env` and `.env.local` values into the Worker, including the local sign-in token.
+  `scripts/strip-env.ts` empties them, so deploy only with `pnpm run deploy`.
+
+Still to do: changes 5 and 6, and steps 2 to 7. CPU time can only be measured on a live Worker.
+Writes took 0.5 to 2.7 s from this machine to a database in eu-west-1; put the database near you.
 
 ## Code changes
 
@@ -45,7 +57,7 @@ serving, the MCP endpoint. The 4 MB photo limit can stay (it was set for Vercel)
    `sqlite3 data/potatoverse.db "PRAGMA wal_checkpoint(TRUNCATE)"`.
 4. **Set secrets** (you): `wrangler secret put` for `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and a new
    `POTATOVERSE_AUTH_TOKEN`.
-5. **First deploy:** `pnpm db:migrate` against Turso, then `pnpm deploy`.
+5. **First deploy:** `pnpm db:migrate` against Turso, then `pnpm run deploy`.
 6. **Check the live site:** signed out and signed in, that the session cookie is marked `Secure`, then CPU time in the Workers dashboard. Move to
    Paid if requests fail with CPU limit errors.
 7. **Automate** (optional): connect the GitHub repo in Workers Builds, with the Turso variables

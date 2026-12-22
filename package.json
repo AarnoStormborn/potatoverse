@@ -10,6 +10,9 @@
     "dev": "tsx scripts/migrate.ts && next dev -H 127.0.0.1",
     "build": "tsx scripts/migrate.ts && next build",
     "start": "tsx scripts/migrate.ts && next start -H 127.0.0.1",
+    "build:worker": "opennextjs-cloudflare build && tsx scripts/strip-env.ts",
+    "preview": "pnpm build:worker && opennextjs-cloudflare preview",
+    "deploy": "pnpm build:worker && opennextjs-cloudflare deploy",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
@@ -23,11 +26,13 @@
     "drizzle-kit": "^0.31.11",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.2"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "@modelcontextprotocol/server": "^2.6.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "drizzle-orm": "^0.45.4",
     "mcp-handler": "^2.6.0",
     "next": "^16.5.3",

@@ -37,7 +37,8 @@ function Login() {
       <form className="signin" method="post" onSubmit={submit}>
         <label>
           Access token
-          <input name="token" type="password" autoComplete="current-password" required autoFocus />
+          {/* No autoFocus: a focused password field turns on macOS Secure Input, which blocks global hotkeys. */}
+          <input name="token" type="password" autoComplete="current-password" required />
         </label>
         {error && (
           <p className="error" role="alert">

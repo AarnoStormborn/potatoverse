@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
+import { IconButton } from "@/components/IconButton";
 import { ItemForm } from "@/components/ItemForm";
 import { PotatoLoader } from "@/components/PotatoLoader";
 import { SendBack } from "@/components/SendBack";
@@ -37,13 +38,11 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
   return (
     <div data-section="item">
       <Link href={`/items/${item.id}`}>Back to {item.title}</Link>
-      <div className="heading">
+      <div className="heading beside-form">
         <h1 className="page-title">edit details</h1>
         <div className="actions">
-          <SendBack id={item.id} title={item.title} />
-          <button type="button" className="button danger" onClick={remove}>
-            Delete game
-          </button>
+          <SendBack item={item} />
+          <IconButton icon="trash" label="Delete game" onClick={remove} />
         </div>
       </div>
       {failure && (

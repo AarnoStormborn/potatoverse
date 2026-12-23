@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { getItem, listItems, sendToWishlist } from "@/server/items";
 import { parseListQuery } from "@/server/validation";
-import { acquireWish, createWish, deleteWish, listWishes, searchWishes, updateWish } from "@/server/wishlist";
+import { acquireWish, createWish, deleteWish, getWish, listWishes, searchWishes, updateWish } from "@/server/wishlist";
 import { add, testDb, type TestDb } from "./helpers";
 
 describe("wish list", () => {
@@ -43,8 +43,18 @@ describe("wish list", () => {
     const back = (await listWishes(db)).find((w) => w.id === wish.id)!;
     expect(back).toMatchObject({ designers: ["Ana"], links: [link] });
   });
-  it("will not send back a game that others belong to", async () => {
-    await expect(sendToWishlist(db, owned)).rejects.toThrow("belongs to this game");
+  it("moves a game's expansions with it, and lets a wish belong to another wish", async () => {
+    const base = await add(db, { title: "Base" });
+    const extra = await add(db, { title: "Extra", kind: "expansion", parentId: base.id });
+    await sendToWishlist(db, base.id);
+    expect((await listWishes(db)).map((w) => w.title)).toEqual(expect.arrayContaining(["Base", "Extra"]));
+    expect((await getWish(db, base.id)).children).toMatchObject([{ id: extra.id, wished: true }]);
+
+    const variant = await createWish(db, { title: "Variant", kind: "variant", parentId: base.id });
+    expect(variant.parent).toMatchObject({ id: base.id, wished: true });
+    // Bought on its own, it must not reveal the private wish it belongs to.
+    expect((await acquireWish(db, extra.id)).parent).toBeNull();
+    await expect(add(db, { title: "Y", kind: "expansion", parentId: base.id })).rejects.toThrow("Validation failed");
   });
   it("is searched and sorted apart from the collection", async () => {
     await createWish(db, { title: "Omega" });

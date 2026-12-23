@@ -12,7 +12,7 @@ export function Tabs() {
   const wishlist = useWishlistHref();
   const path = usePathname();
   const current =
-    path === "/items/new" ? "add" : path === "/wishlist" ? "wishlist" : path === "/login" ? "login" : "collection";
+    path === "/items/new" ? "add" : path.startsWith("/wishlist") ? "wishlist" : path === "/login" ? "login" : "collection";
   const mark = (tab: string) => (tab === current ? "page" : undefined);
   async function signOut() {
     setViewOnly(false);

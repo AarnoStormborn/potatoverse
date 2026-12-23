@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { Browser } from "@/components/Browser";
 import { Cover } from "@/components/Cover";
+import { Icon, IconButton } from "@/components/IconButton";
 import { PotatoLoader } from "@/components/PotatoLoader";
 import { api } from "@/lib/api-client";
 import { WISHLIST_QUERY } from "@/lib/collection-link";
@@ -77,40 +78,41 @@ export default function WishListPage() {
                     </div>
                   </>
                 );
+                const href = `/wishlist/${wish.id}`;
                 const actions = (
                   <div className="actions">
-                    <button
-                      className="button small"
-                      type="button"
+                    <IconButton
+                      icon="check"
+                      label="I got it"
                       disabled={busy}
                       onClick={() =>
                         confirm(`Move "${wish.title}" to your collection?`) &&
                         run(async () => setMoved(await api.acquireWish(wish.id)), reload)
                       }
-                    >
-                      I got it
-                    </button>
-                    <Link className="button secondary small" href={`/wishlist/${wish.id}/edit`}>
-                      Edit
+                    />
+                    <Link className="icon-button" href={`${href}/edit`} aria-label="Edit" title="Edit">
+                      <Icon name="pencil" />
                     </Link>
-                    <button
-                      className="button danger small"
-                      type="button"
+                    <IconButton
+                      icon="trash"
+                      label="Delete"
                       disabled={busy}
                       onClick={() =>
                         confirm(`Delete "${wish.title}" from the wish list?`) && run(() => api.removeWish(wish.id), reload)
                       }
-                    >
-                      Delete
-                    </button>
+                    />
                   </div>
                 );
                 return layout === "grid" ? (
                   <li key={wish.id}>
                     <div className="part">
-                      <Cover title={wish.title} url={wish.coverUrl} />
+                      <Link href={href} tabIndex={-1} aria-hidden="true">
+                        <Cover title={wish.title} url={wish.coverUrl} />
+                      </Link>
                       <div className="body">
-                        <h3>{wish.title}</h3>
+                        <h3>
+                          <Link href={href}>{wish.title}</Link>
+                        </h3>
                         {details}
                         {actions}
                       </div>
@@ -118,11 +120,13 @@ export default function WishListPage() {
                   </li>
                 ) : (
                   <li className="row wish" key={wish.id}>
-                    <div className="thumb">
+                    <Link className="thumb" href={href} tabIndex={-1} aria-hidden="true">
                       <Cover title={wish.title} url={wish.coverUrl} />
-                    </div>
+                    </Link>
                     <div className="body">
-                      <h3>{wish.title}</h3>
+                      <h3>
+                        <Link href={href}>{wish.title}</Link>
+                      </h3>
                       {details}
                     </div>
                     {actions}

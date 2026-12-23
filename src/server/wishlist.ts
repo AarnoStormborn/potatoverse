@@ -1,6 +1,6 @@
 // The wish list: items not owned yet, each with links to shops.
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { type ItemDetail, type ItemKind, type Wish, type WishPage } from "../lib/types";
+import { type ItemDetail, type ItemKind, type Wish, type WishDetail, type WishPage } from "../lib/types";
 import type { Db } from "./db";
 import { invalid, notFound } from "./errors";
 import { checkItem, columns, deleteRecords, getItem, listItems, pruneTerms, setTerms, summarize } from "./items";
@@ -48,16 +48,18 @@ export async function searchWishes(db: Db, query: ListQuery): Promise<WishPage> 
   };
 }
 
-export async function getWish(db: Db, id: number): Promise<Wish> {
-  return (await toWishes(db, [await findWish(db, id)]))[0]!;
+/** Everything about one wish: what a game page shows, plus where to buy it. */
+export async function getWish(db: Db, id: number): Promise<WishDetail> {
+  const [wish] = await toWishes(db, [await findWish(db, id)]);
+  return { ...(await getItem(db, id, "wishlist")), links: wish!.links };
 }
 
-/** A wish may belong to a game you already own, under the same rules as the collection. */
+/** A wish may belong to a game you own or to another wish. */
 async function checkParent(db: Db, kind: ItemKind, parentId: number | null): Promise<void> {
   if (parentId === null) return;
   if (kind === "base") throw invalid("parentId", "A base game cannot have a parent");
-  const [parent] = await db.select({ id: items.id }).from(items).where(and(eq(items.id, parentId), eq(items.status, "owned")));
-  if (!parent) throw invalid("parentId", "Parent game is not in your collection");
+  const [parent] = await db.select({ id: items.id }).from(items).where(eq(items.id, parentId));
+  if (!parent) throw invalid("parentId", "Parent game does not exist");
 }
 
 async function setLinks(db: Db, itemId: number, links: { name: string; url: string }[]): Promise<void> {
@@ -65,12 +67,12 @@ async function setLinks(db: Db, itemId: number, links: { name: string; url: stri
   if (links.length) await db.insert(shopLinks).values(links.map((l) => ({ ...l, itemId })));
 }
 
-export async function createWish(db: Db, body: unknown): Promise<Wish> {
+export async function createWish(db: Db, body: unknown): Promise<WishDetail> {
   const { links = [], ...input } = parse(wishCreate, body);
   const fields = columns(input);
   const id = await db.transaction(async (tx) => {
     await checkParent(tx, fields.kind ?? "base", fields.parentId ?? null);
-    await checkItem(tx, fields, null);
+    await checkItem(tx, fields, null, true);
     const [created] = await tx
       .insert(items)
       .values({ ...fields, title: input.title, status: "wishlist" })
@@ -82,13 +84,13 @@ export async function createWish(db: Db, body: unknown): Promise<Wish> {
   return getWish(db, id);
 }
 
-export async function updateWish(db: Db, id: number, body: unknown): Promise<Wish> {
+export async function updateWish(db: Db, id: number, body: unknown): Promise<WishDetail> {
   const { links, ...input } = parse(wishUpdate, body);
   const fields = columns(input);
   await db.transaction(async (tx) => {
     const next = { ...(await findWish(tx, id)), ...fields };
     await checkParent(tx, next.kind, next.parentId);
-    await checkItem(tx, next, id);
+    await checkItem(tx, next, id, true);
     await tx.update(items).set({ ...fields, updatedAt: new Date().toISOString() }).where(eq(items.id, id));
     await setTerms(tx, id, input);
     await pruneTerms(tx);

@@ -1,5 +1,5 @@
 // All browser data access lives here so components can be restyled freely.
-import type { FilterOptions, ItemDetail, ItemPage, Wish, WishPage } from "./types";
+import type { FilterOptions, ItemDetail, ItemPage, Wish, WishDetail, WishPage } from "./types";
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
@@ -33,7 +33,7 @@ export const api = {
   update: (id: number, data: unknown) => request<ItemDetail>(`/api/items/${id}`, json("PATCH", data)),
   remove: (id: number) => request<void>(`/api/items/${id}`, { method: "DELETE" }),
   sendToWishlist: (id: number) => request<void>(`/api/items/${id}/wishlist`, { method: "POST" }),
-  wish: (id: number | string) => request<Wish>(`/api/wishlist/${id}`),
+  wish: (id: number | string) => request<WishDetail>(`/api/wishlist/${id}`),
   searchWishes: (query: string) => request<WishPage>(`/api/wishlist/search?${query}`),
   wishFilters: () => request<FilterOptions>("/api/wishlist/filters"),
   wishes: () => request<Wish[]>("/api/wishlist"),

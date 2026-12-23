@@ -37,7 +37,7 @@ export function Tabs() {
       ) : (
         <>
           <Link href={wishlist} aria-current={mark("wishlist")} aria-label="Wish list" title="Wish list">
-        <Icon name="card" size={22} />
+        <Icon name="cart" size={22} />
       </Link>
           <Link href="/items/new" aria-current={mark("add")} aria-label="Add a game" title="Add a game">
         <Icon name="add" size={22} />

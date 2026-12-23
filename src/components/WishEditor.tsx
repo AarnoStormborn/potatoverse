@@ -10,7 +10,7 @@ import { useWishlistHref } from "@/lib/collection-link";
 import { saveCover } from "@/lib/save-cover";
 import { type Wish } from "@/lib/types";
 
-export function WishEditor({ wish }: { wish?: Wish }) {
+export function WishEditor({ wish, parentId }: { wish?: Wish; parentId?: number | null }) {
   const router = useRouter();
   const list = useWishlistHref();
   // Rows carry their own key so removing one does not shift what was typed in the others.
@@ -28,6 +28,8 @@ export function WishEditor({ wish }: { wish?: Wish }) {
       </div>
       <ItemForm
         item={wish}
+        parentId={parentId}
+        wishes
         withCover
         submitLabel="Save wish"
         onSubmit={async (payload, cover) => {
@@ -42,7 +44,7 @@ export function WishEditor({ wish }: { wish?: Wish }) {
             // The wish exists now, so staying here would invite saving it twice.
             alert(`The wish was saved, but its cover was not: ${(e as Error).message}`);
           }
-          router.push(list);
+          router.push(wish ? `/wishlist/${wish.id}` : list);
         }}
       >
         <fieldset>

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
+import { Facts } from "@/components/Facts";
 import { Icon } from "@/components/IconButton";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
 import { PotatoLoader } from "@/components/PotatoLoader";
-import { SendBack } from "@/components/SendBack";
 import { api } from "@/lib/api-client";
 import { useCollectionHref } from "@/lib/collection-link";
-import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
+import { KIND_LABELS } from "@/lib/labels";
 import type { ItemDetail } from "@/lib/types";
 import { useItem } from "@/lib/use-item";
 
@@ -28,21 +28,6 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
     );
   }
   if (!item) return <PotatoLoader />;
-
-  const facts: [string, string | number | null][] = [
-    ["Players", playersLabel(item)],
-    ["Play time", timeLabel(item)],
-    ["Age", item.minAge === null ? null : `${item.minAge} and up`],
-    ["Complexity", item.complexity === null ? null : `${item.complexity} of 5`],
-    ["Year", item.year],
-    ["Publishers", item.publishers.join(", ")],
-    ["Designers", item.designers.join(", ")],
-    ["Categories", item.categories.join(", ")],
-    ["Mechanics", item.mechanics.join(", ")],
-    ["Condition", item.condition],
-    ["Shelf location", item.shelfLocation],
-  ];
-  const known = facts.filter(([, value]) => value !== null && value !== "");
 
   return (
     <article data-section="item" key={item.id}>
@@ -65,7 +50,6 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
             <Link className="icon-button" href={`/items/${item.id}/edit`} aria-label="Edit details" title="Edit details">
               <Icon name="pencil" />
             </Link>
-            <SendBack id={item.id} title={item.title} />
           </div>
         )}
       </div>
@@ -73,19 +57,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
       <div className="spread">
         <Gallery item={item} reload={reload} />
         <div>
-          {item.description && <p className="description">{item.description}</p>}
-          {known.length > 0 ? (
-            <dl className="facts">
-              {known.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="muted">No details yet.</p>
-          )}
+          <Facts item={item} />
         </div>
       </div>
 

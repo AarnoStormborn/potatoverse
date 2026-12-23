@@ -1,6 +1,7 @@
 // Small, quiet buttons for the item page. The label is what screen readers and tooltips say.
 const PATHS = {
   add: "M8 3v10M3 8h10",
+  check: "M2.500 8.500l3.500 3.500 7.500-8",
   uturn: "M6 3L3 6l3 3M3 6h6.500a3.500 3.500 0 010 7H7",
   shelf: "M1.500 14.500h13M3 14V3h2.500v11M5.500 14V4.500H8V14M9 14l2.500-9.500 2.400.6L11.500 14",
   card: "M3.500 1.500h9a1 1 0 011 1v11a1 1 0 01-1 1h-9a1 1 0 01-1-1v-11a1 1 0 011-1zM8 5l2.200 3L8 11 5.800 8z",

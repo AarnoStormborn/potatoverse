@@ -53,7 +53,7 @@ export type TermLists = Record<TermType, string[]>;
 
 export interface ItemSummary extends ItemFields, TermLists {
   id: number;
-  parent: { id: number; title: string } | null;
+  parent: { id: number; title: string; wished?: boolean } | null;
   coverUrl: string | null;
   createdAt: string;
   updatedAt: string;
@@ -63,7 +63,7 @@ export interface ItemDetail extends ItemSummary {
   rulebooks: Rulebook[];
   videos: Video[];
   notes: Note[];
-  children: { id: number; title: string; kind: ItemKind; coverUrl: string | null }[];
+  children: { id: number; title: string; kind: ItemKind; coverUrl: string | null; wished?: boolean }[];
 }
 export interface ItemPage {
   items: ItemSummary[];
@@ -98,3 +98,4 @@ export type WishPage = Omit<ItemPage, "items"> & { items: Wish[] };
 export interface Wish extends ItemSummary {
   links: ShopLink[];
 }
+export type WishDetail = ItemDetail & { links: ShopLink[] };

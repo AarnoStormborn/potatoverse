@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "./db";
 import { notFound } from "./errors";
-import { findItem, touchItem } from "./items";
+import { findAny, findItem, touchItem } from "./items";
 import { notes, rulebooks, videos } from "./schema";
 import { parse, rulebookCreate, rulebookUpdate, videoCreate, videoUpdate, noteCreate, noteUpdate } from "./validation";
 
@@ -17,7 +17,7 @@ function linkStore<C extends z.ZodType, U extends z.ZodType>(
   const t = table as typeof rulebooks;
   const match = (itemId: number, id: number) => and(eq(t.id, id), eq(t.itemId, itemId));
   const find = async (db: Db, itemId: number, id: number) => {
-    await findItem(db, itemId);
+    await findAny(db, itemId);
     const [row] = await db.select().from(t).where(match(itemId, id));
     if (!row) throw notFound(name);
     return row;
@@ -30,7 +30,7 @@ function linkStore<C extends z.ZodType, U extends z.ZodType>(
       return (await db.select().from(t).where(eq(t.itemId, itemId)).orderBy(asc(t.id))).map(strip);
     },
     async create(db: Db, itemId: number, body: unknown) {
-      await findItem(db, itemId);
+      await findAny(db, itemId);
       const values = parse(createSchema, body) as typeof rulebooks.$inferInsert;
       const [row] = await db.insert(t).values({ ...values, itemId }).returning();
       await touchItem(db, itemId);

@@ -13,7 +13,7 @@ import {
   type TermType,
 } from "../lib/types";
 import type { Db } from "./db";
-import { ApiError, invalid, notFound } from "./errors";
+import { invalid, notFound } from "./errors";
 import { itemTerms, items, notes, photoFiles, photos, rulebooks, shopLinks, terms, videos } from "./schema";
 import type { ItemInput, ItemPatch, ListQuery } from "./validation";
 
@@ -33,8 +33,15 @@ export function toPhoto(row: PhotoRow): Photo {
   };
 }
 
-export async function findItem(db: Db, id: number): Promise<ItemRow> {
-  const row = await db.select().from(items).where(and(eq(items.id, id), owned)).get();
+export async function findItem(db: Db, id: number, status: Status = "owned"): Promise<ItemRow> {
+  const row = await db.select().from(items).where(and(eq(items.id, id), eq(items.status, status))).get();
+  if (!row) throw notFound("Item");
+  return row;
+}
+
+/** Owned or wished for: photos, notes and links can be kept on either. */
+export async function findAny(db: Db, id: number): Promise<ItemRow> {
+  const row = await db.select().from(items).where(eq(items.id, id)).get();
   if (!row) throw notFound("Item");
   return row;
 }
@@ -134,7 +141,7 @@ export async function summarize(db: Db, rows: ItemRow[]): Promise<ItemSummary[]>
     .where(and(inArray(photos.itemId, ids), eq(photos.isCover, true)));
   const parentIds = rows.flatMap((r) => (r.parentId === null ? [] : [r.parentId]));
   const parents = parentIds.length
-    ? await db.select({ id: items.id, title: items.title }).from(items).where(inArray(items.id, parentIds))
+    ? await db.select({ id: items.id, title: items.title, status: items.status }).from(items).where(inArray(items.id, parentIds))
     : [];
 
   return rows.map((row) => {
@@ -145,18 +152,22 @@ export async function summarize(db: Db, rows: ItemRow[]): Promise<ItemSummary[]>
     return {
       ...fields,
       ...lists,
-      parent: parents.find((p) => p.id === row.parentId) ?? null,
+      // An owned game never names one that is only on the wish list: that list is private.
+      parent:
+        parents
+          .filter((p) => p.id === row.parentId && (p.status === "owned" || row.status === "wishlist"))
+          .map((p) => ({ id: p.id, title: p.title, wished: p.status === "wishlist" }))[0] ?? null,
       coverUrl: cover ? toPhoto(cover).url : null,
     };
   });
 }
 
-export async function getItem(db: Db, id: number): Promise<ItemDetail> {
-  const row = await findItem(db, id);
+export async function getItem(db: Db, id: number, status: Status = "owned"): Promise<ItemDetail> {
+  const row = await findItem(db, id, status);
   const children = await db
     .select()
     .from(items)
-    .where(and(eq(items.parentId, id), owned))
+    .where(and(eq(items.parentId, id), status === "owned" ? owned : undefined))
     .orderBy(sql`${items.title} collate nocase`);
   const photoRows = await db.select().from(photos).where(eq(photos.itemId, id)).orderBy(asc(photos.id));
   return {
@@ -177,14 +188,26 @@ export async function getItem(db: Db, id: number): Promise<ItemDetail> {
       .from(notes)
       .where(eq(notes.itemId, id))
       .orderBy(asc(notes.id)),
-    children: (await summarize(db, children)).map(({ id, title, kind, coverUrl }) => ({ id, title, kind, coverUrl })),
+    children: (await summarize(db, children)).map(({ id, title, kind, coverUrl }) => ({
+      id,
+      title,
+      kind,
+      coverUrl,
+      wished: children.find((c) => c.id === id)!.status === "wishlist",
+    })),
   };
 }
 
 // ---- Writing ---------------------------------------------------------------
 
 /** Cross-field rules, checked against the item as it will look after the write. */
-export async function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): Promise<void> {
+export async function checkItem(
+  db: Db,
+  item: Partial<ItemFields>,
+  id: number | null,
+  /** Whether the parent may be a game that is only on the wish list. */
+  wishedParent = false,
+): Promise<void> {
   const { minPlayers, maxPlayers, minPlayTime, maxPlayTime, parentId, kind } = item;
   if (minPlayers != null && maxPlayers != null && minPlayers > maxPlayers) {
     throw invalid("maxPlayers", "Must be at least minPlayers");
@@ -201,7 +224,7 @@ export async function checkItem(db: Db, item: Partial<ItemFields>, id: number | 
     const [row]: { parentId: number | null }[] = await db
       .select({ parentId: items.parentId })
       .from(items)
-      .where(and(eq(items.id, next), owned));
+      .where(and(eq(items.id, next), next === parentId && !wishedParent ? owned : undefined));
     if (!row) throw invalid("parentId", "Parent item does not exist");
     next = row.parentId;
   }
@@ -247,7 +270,9 @@ export async function updateItem(db: Db, id: number, patch: ItemPatch): Promise<
   await db.transaction(async (tx) => {
     const current = await findItem(tx, id);
     const fields = columns(patch);
-    await checkItem(tx, { ...current, ...fields }, id);
+    // A link to a wished-for game that is already there may stay, but cannot be newly made.
+    const unchanged = fields.parentId === undefined || fields.parentId === current.parentId;
+    await checkItem(tx, { ...current, ...fields }, id, unchanged);
     await tx.update(items).set({ ...fields, updatedAt: new Date().toISOString() }).where(eq(items.id, id));
     await setTerms(tx, id, patch);
     await pruneTerms(tx);
@@ -280,17 +305,20 @@ export async function deleteItem(db: Db, id: number): Promise<void> {
   });
 }
 
-/** Puts an owned game back on the wish list, keeping everything about it, shop links included. */
+/** Puts an owned game back on the wish list with its expansions and variants, keeping everything about them. */
 export async function sendToWishlist(db: Db, id: number): Promise<void> {
   await db.transaction(async (tx) => {
     await findItem(tx, id);
-    // What hangs off this game would be left pointing at something that is not in the collection.
-    const [child] = await tx.select({ title: items.title }).from(items).where(eq(items.parentId, id)).limit(1);
-    if (child) throw new ApiError(409, `"${child.title}" belongs to this game. Change that first, then try again.`);
+    const family = new Set([id]);
+    // A set keeps growing while it is walked, so this reaches every generation.
+    for (const next of family) {
+      const children = await tx.select({ id: items.id }).from(items).where(and(eq(items.parentId, next), owned));
+      for (const child of children) family.add(child.id);
+    }
     await tx
       .update(items)
       .set({ status: "wishlist", updatedAt: new Date().toISOString() })
-      .where(eq(items.id, id));
+      .where(inArray(items.id, [...family]));
   });
 }
 

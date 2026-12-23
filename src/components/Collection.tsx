@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useSignedIn } from "@/components/Auth";
+import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { api } from "@/lib/api-client";
+import { store, useStored } from "@/lib/browser-store";
+import { COLLECTION_QUERY } from "@/lib/collection-link";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
-import { ITEM_KINDS, SORT_FIELDS, type FilterOptions, type ItemPage, type SortField } from "@/lib/types";
+import { ITEM_KINDS, type FilterOptions, type ItemPage, type SortField } from "@/lib/types";
 
-const SORT_LABELS: Record<SortField, string> = {
-  title: "Title",
-  year: "Year",
-  complexity: "Complexity",
-  playTime: "Play time",
-  players: "Player count",
-  createdAt: "Date added",
-  updatedAt: "Last changed",
-};
+// Each choice is a sort field and a direction, as the API takes them.
+const SORTS: [sort: SortField, order: "asc" | "desc", label: string][] = [
+  ["title", "asc", "Title, A to Z"],
+  ["title", "desc", "Title, Z to A"],
+  ["createdAt", "desc", "Recently added"],
+  ["updatedAt", "desc", "Recently changed"],
+  ["year", "desc", "Year, newest first"],
+  ["year", "asc", "Year, oldest first"],
+  ["players", "asc", "Fewest players first"],
+  ["playTime", "asc", "Shortest first"],
+  ["playTime", "desc", "Longest first"],
+  ["complexity", "asc", "Simplest first"],
+  ["complexity", "desc", "Most complex first"],
+];
 
 const TERM_FILTERS = [
   ["publisher", "publishers", "Publisher"],
@@ -34,8 +41,7 @@ const WEIGHTS: Choice[] = [2, 3, 4].map((n) => [String(n), `Up to ${n} of 5`]);
 const AGES: Choice[] = [6, 8, 10, 12, 14, 16].map((n) => [String(n), `${n} years`]);
 
 export function Collection() {
-  const router = useRouter();
-  const signedIn = useSignedIn();
+  const canEdit = useCanEdit();
   // The page URL is the filter state, so filtered views can be bookmarked.
   const query = useSearchParams().toString();
   const params = new URLSearchParams(query);
@@ -43,6 +49,7 @@ export function Collection() {
   const [options, setOptions] = useState<FilterOptions | null>(null);
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
+  const layout = useStored("localStorage", "potatoverse.layout") === "grid" ? "grid" : "list";
 
   const urlSearch = params.get("q") ?? "";
   const [search, setSearch] = useState(urlSearch);
@@ -75,6 +82,8 @@ export function Collection() {
     };
   }, [query, showRelated]);
 
+  useEffect(() => store("sessionStorage", COLLECTION_QUERY, query), [query]);
+
   // Follow back/forward and "Clear filters", without overwriting what is being typed.
   useEffect(() => {
     if (urlSearch === sent.current) return;
@@ -84,13 +93,18 @@ export function Collection() {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Nothing here needs the server, and the router's own update lags behind a second quick choice.
+  function show(next: URLSearchParams) {
+    window.history.replaceState(null, "", `/?${next}`);
+  }
+
   function set(name: string, value: string) {
     // Read the live URL: a delayed search must not undo a filter changed meanwhile.
     const next = new URLSearchParams(window.location.search);
     if (value) next.set(name, value);
     else next.delete(name);
     if (name !== "page") next.delete("page");
-    router.replace(`/?${next}`, { scroll: false });
+    show(next);
   }
 
   function type(value: string) {
@@ -106,7 +120,21 @@ export function Collection() {
     clearTimeout(timer.current);
     sent.current = "";
     setSearch("");
-    router.replace("/", { scroll: false });
+    // The order you chose is not a filter, so it stays.
+    const kept = new URLSearchParams();
+    for (const name of ["sort", "order"]) if (params.has(name)) kept.set(name, params.get(name)!);
+    show(kept);
+  }
+
+  function sortBy(value: string) {
+    const next = new URLSearchParams(window.location.search);
+    const [sort, order] = value.split(":");
+    if (value === "title:asc") next.delete("sort");
+    else next.set("sort", sort);
+    if (order === "desc") next.set("order", order);
+    else next.delete("order");
+    next.delete("page");
+    show(next);
   }
 
   function select(name: string, label: string, choices: Choice[], any = "Any") {
@@ -128,11 +156,10 @@ export function Collection() {
     );
   }
 
-  const advanced = ["age", "publisher", "designer", "category", "mechanic", "parent", "sort", "order"];
+  const advanced = ["age", "publisher", "designer", "category", "mechanic", "parent"];
+  const sorting = `${params.get("sort") ?? "title"}:${params.get("order") ?? "asc"}`;
 
-  const filtering = ["players", "playTimeMax", "complexityMax", "kind", "related", ...advanced].filter(
-    (name) => name !== "sort" && name !== "order" && params.has(name),
-  ).length;
+  const filtering = ["players", "playTimeMax", "complexityMax", "kind", "related", ...advanced].filter((name) => params.has(name)).length;
 
   return (
     <>
@@ -148,7 +175,7 @@ export function Collection() {
             aria-label="Search"
             value={search}
             onChange={(e) => type(e.target.value)}
-            placeholder="Search title, designer, note"
+            placeholder="Search games"
           />
           <button
             type="button"
@@ -173,19 +200,17 @@ export function Collection() {
               disabled={forced}
               onChange={(e) => set("related", e.target.checked ? "1" : "")}
             />
-            Show expansions, variants and other related items
+            Show variants
           </label>
           {options && (
             <details className="more wide" open={advanced.some((name) => params.has(name)) || undefined}>
-              <summary>More filters and sorting</summary>
+              <summary>More filters</summary>
               <div>
                 {select("age", "Youngest player", AGES)}
                 {TERM_FILTERS.map(([name, list, label]) => (
                   <div key={name}>{select(name, label, options[list].map((o) => [o.value, `${o.value} (${o.count})`]))}</div>
                 ))}
                 {select("parent", "Belongs to", options.parents.map((p) => [String(p.id), p.title]))}
-                {select("sort", "Sort by", SORT_FIELDS.map((s) => [s, SORT_LABELS[s]]), "Title")}
-                {select("order", "Order", [["desc", "Descending"]], "Ascending")}
               </div>
             </details>
           )}
@@ -205,16 +230,46 @@ export function Collection() {
             <span aria-live="polite">
               {page.total} {showRelated ? (page.total === 1 ? "item" : "items") : page.total === 1 ? "game" : "games"}
             </span>
-            <button type="button" className="button secondary small" onClick={clear}>
-              Clear filters
-            </button>
+            <div className="tools">
+              <select aria-label="Sort" value={sorting} onChange={(e) => sortBy(e.target.value)}>
+                {!SORTS.some(([s, o]) => `${s}:${o}` === sorting) && <option value={sorting}>Custom order</option>}
+                {SORTS.map(([s, o, label]) => (
+                  <option key={`${s}:${o}`} value={`${s}:${o}`}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <div className="views" role="group" aria-label="View as">
+                {(["list", "grid"] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    aria-label={`View as ${view}`}
+                    title={`View as ${view}`}
+                    aria-pressed={layout === view}
+                    onClick={() => store("localStorage", "potatoverse.layout", view)}
+                  >
+                    <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true">
+                      {view === "list" ? (
+                        <path d="M1 2h3v3H1zM6 2h9v3H6zM1 6.5h3v3H1zM6 6.5h9v3H6zM1 11h3v3H1zM6 11h9v3H6z" />
+                      ) : (
+                        <path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" />
+                      )}
+                    </svg>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="button secondary small" onClick={clear}>
+                Clear filters
+              </button>
+            </div>
           </div>
           {page.total === 0 && (
             <p>
-              Nothing matches. Clear a filter{signedIn && <>, or <Link href="/items/new">add a game</Link></>}.
+              Nothing matches. Clear a filter{canEdit && <>, or <Link href="/items/new">add a game</Link></>}.
             </p>
           )}
-          <ul className="parts">
+          <ul className={layout === "grid" ? "parts grid" : "parts"}>
             {page.items.map((item) => (
               <li key={item.id}>
                 <Link className="part" href={`/items/${item.id}`}>

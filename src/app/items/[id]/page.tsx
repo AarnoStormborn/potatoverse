@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
-import { useSignedIn } from "@/components/Auth";
+import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
 import { api } from "@/lib/api-client";
+import { useCollectionHref } from "@/lib/collection-link";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
 import type { ItemDetail } from "@/lib/types";
 import { useItem } from "@/lib/use-item";
@@ -13,7 +14,8 @@ import { useItem } from "@/lib/use-item";
 export default function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { item, error, reload } = useItem(id);
-  const signedIn = useSignedIn();
+  const canEdit = useCanEdit();
+  const collection = useCollectionHref();
 
   if (error) {
     return (
@@ -41,7 +43,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
 
   return (
     <article data-section="item" key={item.id}>
-      <Link href="/">Back to the collection</Link>
+      <Link href={collection}>Back to the collection</Link>
       <div className="heading">
         <div>
           <h1>{item.title}</h1>
@@ -55,7 +57,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
             )}
           </p>
         </div>
-        {signedIn && (
+        {canEdit && (
           <Link className="button" href={`/items/${item.id}/edit`}>
             Edit details
           </Link>
@@ -93,7 +95,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
 function Relatives({ item }: { item: ItemDetail }) {
   const [family, setFamily] = useState<ItemDetail["children"]>([]);
   const [error, setError] = useState("");
-  const signedIn = useSignedIn();
+  const canEdit = useCanEdit();
   const parentId = item.parent?.id;
 
   useEffect(() => {
@@ -106,13 +108,13 @@ function Relatives({ item }: { item: ItemDetail }) {
 
   const relatives = [...family, ...item.children].filter((r) => r.id !== item.id);
 
-  if (!signedIn && relatives.length === 0 && !error) return null;
+  if (!canEdit && relatives.length === 0 && !error) return null;
 
   return (
     <section className="section">
       <header>
         <h2>Expansions and relatives</h2>
-        {signedIn && !item.parent && (
+        {canEdit && !item.parent && (
           <Link className="button secondary small" href={`/items/new?parent=${item.id}`}>
             Add expansion or variant
           </Link>

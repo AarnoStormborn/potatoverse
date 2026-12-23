@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Fira_Sans, Literata } from "next/font/google";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { AuthProvider } from "@/components/Auth";
+import { Brand } from "@/components/Brand";
 import { Tabs } from "@/components/Tabs";
+import { VIEW_COOKIE } from "@/lib/view-mode";
 import { isSession, SESSION_COOKIE } from "@/server/auth";
 import "./globals.css";
 
@@ -17,17 +18,16 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const signedIn = isSession((await cookies()).get(SESSION_COOKIE)?.value ?? "");
+  const jar = await cookies();
+  const signedIn = isSession(jar.get(SESSION_COOKIE)?.value ?? "");
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
-        <AuthProvider signedIn={signedIn}>
+        <AuthProvider signedIn={signedIn} initialViewOnly={jar.get(VIEW_COOKIE)?.value === "1"}>
           <div className="book">
             <Tabs />
             <div className="page">
-              <Link className="brand" href="/">
-                potatoverse
-              </Link>
+              <Brand />
               <main>{children}</main>
             </div>
           </div>

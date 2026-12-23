@@ -14,12 +14,12 @@ function Login() {
     event.preventDefault();
     setBusy(true);
     setError("");
-    const token = String(new FormData(event.currentTarget).get("token"));
+    const password = String(new FormData(event.currentTarget).get("password"));
     try {
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({ password }),
       });
       // A full load, so the server renders again with the new sign-in state.
       if (response.ok) {
@@ -40,10 +40,12 @@ function Login() {
         <h1>Sign in</h1>
       </div>
       <form className="signin" method="post" onSubmit={submit}>
+        {/* Gives password managers a name to save the password under. */}
+        <input name="username" autoComplete="username" value="potatoverse" readOnly hidden />
         <label>
-          Access token
+          Password
           {/* No autoFocus: a focused password field turns on macOS Secure Input, which blocks global hotkeys. */}
-          <input name="token" type="password" autoComplete="current-password" required />
+          <input name="password" type="password" autoComplete="current-password" required />
         </label>
         {error && (
           <p className="error" role="alert">

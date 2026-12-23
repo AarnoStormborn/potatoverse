@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { ItemForm } from "@/components/ItemForm";
+import { PotatoLoader } from "@/components/PotatoLoader";
+import { SendBack } from "@/components/SendBack";
 import { api } from "@/lib/api-client";
 import { useItem } from "@/lib/use-item";
 
@@ -20,7 +22,7 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
       </p>
     );
   }
-  if (!item) return <p>Loading...</p>;
+  if (!item) return <PotatoLoader />;
 
   async function remove() {
     if (!item || !confirm(`Delete "${item.title}" with its photos, links and notes? Related items are kept but unlinked.`)) return;
@@ -36,10 +38,13 @@ export default function EditItemPage({ params }: { params: Promise<{ id: string 
     <div data-section="item">
       <Link href={`/items/${item.id}`}>Back to {item.title}</Link>
       <div className="heading">
-        <h1>Edit details</h1>
-        <button type="button" className="button danger" onClick={remove}>
-          Delete game
-        </button>
+        <h1 className="page-title">edit details</h1>
+        <div className="actions">
+          <SendBack id={item.id} title={item.title} />
+          <button type="button" className="button danger" onClick={remove}>
+            Delete game
+          </button>
+        </div>
       </div>
       {failure && (
         <p className="error" role="alert">

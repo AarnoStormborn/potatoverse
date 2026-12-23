@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { type AnySQLiteColumn, blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { ITEM_KINDS, PRIORITIES, TERM_TYPES, VIDEO_TYPES } from "../lib/types";
+import { ITEM_KINDS, TERM_TYPES, VIDEO_TYPES } from "../lib/types";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 
@@ -10,8 +10,8 @@ export const items = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     // The collection API reads only "owned" rows; the wish list reads only "wishlist" rows.
     status: text("status", { enum: ["owned", "wishlist"] }).notNull().default("owned"),
-    // Set only on wish list rows.
-    priority: text("priority", { enum: PRIORITIES }),
+    // No longer used. Kept so that dropping it does not need a migration.
+    priority: text("priority"),
     title: text("title").notNull(),
     kind: text("kind", { enum: ITEM_KINDS }).notNull().default("base"),
     parentId: integer("parent_id").references((): AnySQLiteColumn => items.id, { onDelete: "set null" }),

@@ -3,7 +3,7 @@ import type { Photo } from "../lib/types";
 import type { Db } from "./db";
 import { notFound } from "./errors";
 import { findItem, toPhoto, touchItem } from "./items";
-import { photos } from "./schema";
+import { items, photos } from "./schema";
 import { removeUpload, saveUpload } from "./uploads";
 
 interface NewPhoto {
@@ -24,13 +24,19 @@ async function insertPhoto(db: Db, itemId: number, source: "upload" | "url", loc
   return toPhoto(row!);
 }
 
+/** Photos can be added to a wish as well as to an owned game. */
+async function findAny(db: Db, id: number): Promise<void> {
+  const [row] = await db.select({ id: items.id }).from(items).where(eq(items.id, id));
+  if (!row) throw notFound("Item");
+}
+
 export async function addUrlPhoto(db: Db, itemId: number, input: NewPhoto & { url: string }): Promise<Photo> {
-  await findItem(db, itemId);
+  await findAny(db, itemId);
   return db.transaction((tx) => insertPhoto(tx, itemId, "url", input.url, input));
 }
 
 export async function addUploadPhoto(db: Db, itemId: number, bytes: Uint8Array, extra: NewPhoto): Promise<Photo> {
-  await findItem(db, itemId);
+  await findAny(db, itemId);
   return db.transaction(async (tx) => insertPhoto(tx, itemId, "upload", await saveUpload(tx, bytes), extra));
 }
 

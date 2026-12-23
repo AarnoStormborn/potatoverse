@@ -7,6 +7,7 @@ import { Cover } from "@/components/Cover";
 import { Icon } from "@/components/IconButton";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
 import { PotatoLoader } from "@/components/PotatoLoader";
+import { SendBack } from "@/components/SendBack";
 import { api } from "@/lib/api-client";
 import { useCollectionHref } from "@/lib/collection-link";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
@@ -60,9 +61,12 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
           </p>
         </div>
         {canEdit && (
-          <Link className="button" href={`/items/${item.id}/edit`}>
-            Edit details
-          </Link>
+          <div className="actions">
+            <Link className="icon-button" href={`/items/${item.id}/edit`} aria-label="Edit details" title="Edit details">
+              <Icon name="pencil" />
+            </Link>
+            <SendBack id={item.id} title={item.title} />
+          </div>
         )}
       </div>
 

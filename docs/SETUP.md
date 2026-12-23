@@ -193,9 +193,8 @@ Wishes are `items` rows with status `wishlist`, so the collection API never retu
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET`, `POST /api/wishlist` | List (most wanted first); add |
+| `GET`, `POST /api/wishlist` | List; add |
 | `GET`, `PATCH`, `DELETE /api/wishlist/:id` | Read, update, delete |
 | `POST /api/wishlist/:id/acquire` | Move into the collection |
 
-Fields: `title` (required), `kind`, `parentId` (a game you own), `description`, `priority`
-(`most_wanted`, `wanted`, `someday`), `links` (`[{ "name", "url" }]`; a list replaces the old one).
+Fields: `title` (required), `kind`, `parentId` (a game you own), the other game fields, and `links` (`[{ "name", "url" }]`; a list replaces the old one).

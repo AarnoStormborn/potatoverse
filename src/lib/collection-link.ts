@@ -7,3 +7,10 @@ export function useCollectionHref(): string {
   const query = useStored("sessionStorage", COLLECTION_QUERY);
   return query ? `/?${query}` : "/";
 }
+
+export const WISHLIST_QUERY = "potatoverse.wishlist";
+
+export function useWishlistHref(): string {
+  const query = useStored("sessionStorage", WISHLIST_QUERY);
+  return query ? `/wishlist?${query}` : "/wishlist";
+}

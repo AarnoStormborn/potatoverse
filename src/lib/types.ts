@@ -4,9 +4,6 @@ export const VIDEO_TYPES = ["tutorial", "gameplay", "review", "other"] as const;
 export const TERM_TYPES = ["publishers", "designers", "categories", "mechanics"] as const;
 export const SORT_FIELDS = ["title", "year", "complexity", "playTime", "players", "createdAt", "updatedAt"] as const;
 
-export const PRIORITIES = ["most_wanted", "wanted", "someday"] as const;
-
-export type Priority = (typeof PRIORITIES)[number];
 export type ItemKind = (typeof ITEM_KINDS)[number];
 export type VideoType = (typeof VIDEO_TYPES)[number];
 export type TermType = (typeof TERM_TYPES)[number];
@@ -97,13 +94,7 @@ export interface ShopLink {
   name: string;
   url: string;
 }
-export interface Wish {
-  id: number;
-  title: string;
-  kind: ItemKind;
-  parentId: number | null;
-  parent: { id: number; title: string } | null;
-  description: string | null;
-  priority: Priority;
+export type WishPage = Omit<ItemPage, "items"> & { items: Wish[] };
+export interface Wish extends ItemSummary {
   links: ShopLink[];
 }

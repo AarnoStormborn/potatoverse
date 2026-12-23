@@ -17,6 +17,8 @@ a { color: inherit; }
 img { max-width: 100%; }
 h1, h2, h3 { font-family: var(--serif), Georgia, serif; font-weight: 800; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
 h1 { font-size: clamp(30px, 5vw, 46px); }
+/* Section names stay well below the site's own title. */
+h1.page-title { font-size: clamp(22px, 3vw, 30px); }
 h2 { font-size: 24px; display: flex; align-items: center; gap: 14px; }
 h2::before { content: ""; width: 14px; height: 14px; background: var(--accent); transform: rotate(45deg); flex: none; }
 h3 { font-size: 18px; margin-bottom: 8px; }
@@ -43,19 +45,21 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; min-w
 .book { position: relative; max-width: 1100px; min-height: 90vh; margin: 24px auto; background: var(--paper); border-top: 14px solid var(--accent); box-shadow: 0 1px 0 #fff, 0 3px 0 #8593a3, 0 4px 0 #fff, 0 7px 0 #8593a3, 0 18px 40px #16202b55; }
 .book:has([data-section="item"]) { --accent: var(--blue); }
 .book:has([data-section="wishlist"]) { --accent: #1f7a52; }
+.book:has([data-section="add"]) { --accent: var(--blue); }
 .page { padding: clamp(16px, 4.5vw, 56px); }
-.masthead { display: flex; align-items: flex-end; gap: 2px; margin-bottom: 28px; }
-.brand { display: inline-block; font: 800 clamp(30px, 5vw, 52px)/1.1 var(--serif), Georgia, serif; text-decoration: none; margin: 0; }
+.masthead { --brand-size: clamp(30px, 5vw, 52px); display: flex; align-items: flex-end; gap: 8px; margin-bottom: 28px; }
+.brand { display: inline-block; font: 800 var(--brand-size)/1.1 var(--serif), Georgia, serif; text-decoration: none; margin: 0; }
 .tabs { position: absolute; left: 100%; top: 40px; display: flex; flex-direction: column; gap: 6px; }
 .tabs button { writing-mode: vertical-rl; padding: 18px 10px; border: 0; border-radius: 0 10px 10px 0; background: #526070; color: #fff; font-weight: 600; cursor: pointer; }
 .signin { display: grid; gap: 20px; max-width: 420px; }
-.tabs button[data-tab="view"] { background: #0f6e78; }
-.tabs button[data-tab="signout"] { background: #9a4a12; }
+.tabs button[data-tab="view"] { background: #6b3f8f; }
+.tabs button[data-tab="signout"] { background: var(--ink); }
 .tabs button svg { display: block; margin: 0 auto; }
 .tabs a { writing-mode: vertical-rl; padding: 18px 10px; border-radius: 0 10px 10px 0; background: var(--red); color: #fff; font-weight: 600; text-decoration: none; }
-.tabs a[href="/wishlist"] { background: #1f7a52; }
-.tabs a[href="/items/new"] { background: var(--yellow); color: var(--ink); }
-.tabs a[href="/login"] { background: #526070; }
+.tabs a[href^="/wishlist"] { background: #1f7a52; }
+.tabs a[href="/items/new"] { background: var(--blue); }
+.tabs a[href="/login"] { background: var(--ink); }
+.tabs svg { display: block; margin: 0 auto; }
 .tabs a[aria-current] { padding-left: 16px; box-shadow: inset 6px 0 0 #0004; }
 
 /* Collection */
@@ -124,7 +128,12 @@ div.cover span { position: relative; width: 100%; padding: 4% 7%; background: #f
 .icon-button:hover, .icon-button:focus-visible { color: var(--ink); border-color: var(--muted); }
 .icon-button.remove:hover { color: var(--red); border-color: var(--red); }
 .icon-button:disabled { opacity: .45; cursor: default; }
-.photo-actions { display: flex; justify-content: flex-end; gap: 6px; }
+/* The cover's buttons stay out of sight until the picture is hovered, tapped or reached by keyboard. */
+.photo { position: relative; }
+.photo-actions { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.photo-actions .icon-button { background: var(--paper); }
+.photo.tapped .photo-actions, .photo:has(:focus-visible) .photo-actions { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { .photo:hover .photo-actions { opacity: 1; pointer-events: auto; } }
 .section { margin-top: 64px; }
 .section > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
 .list { list-style: none; margin: 0; padding: 0; }
@@ -199,7 +208,9 @@ div.cover span { position: relative; width: 100%; padding: 4% 7%; background: #f
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The potato beside the title. Its box is fixed, so nothing around it moves. */
-.mascot { position: relative; display: inline-block; flex: none; width: 96px; height: 56px; pointer-events: none; }
+.mascot { position: relative; display: inline-block; flex: none; width: 96px; height: 56px; pointer-events: none;
+  /* Drops the potato until its middle is level with the middle of the lowercase letters. */
+  margin-bottom: calc(var(--brand-size) * 0.4 - 29px); }
 .spud { position: absolute; left: 0; bottom: 0; width: 46px; height: 52px; transform-origin: 50% 60%; }
 .spud svg { display: block; overflow: visible; }
 .mascot .lid, .mascot .gasp, .mascot .legs, .snore { opacity: 0; }
@@ -253,3 +264,5 @@ div.cover span { position: relative; width: 100%; padding: 4% 7%; background: #f
 [data-act="sleep"] .snore.second { animation-delay: 0.8s; animation-iteration-count: 1; font-size: 11px; }
 @keyframes doze { 50% { transform: rotate(-7deg) scale(1.04, 0.95); } }
 @keyframes snore { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -14px); } }
+
+.parts.grid .part .body { display: grid; align-content: start; gap: 8px; }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ITEM_KINDS, PRIORITIES, SORT_FIELDS, VIDEO_TYPES } from "../lib/types";
+import { ITEM_KINDS, SORT_FIELDS, VIDEO_TYPES } from "../lib/types";
 import { ApiError } from "./errors";
 
 export function isHttpUrl(value: string): boolean {
@@ -77,12 +77,9 @@ export const noteCreate = z.strictObject({ body: required(10_000) });
 export const noteUpdate = noteCreate.partial();
 
 const shopLink = z.strictObject({ name: required(100), url: httpUrl });
+// A wish is described exactly like a game, plus where to buy it.
 const wishShape = {
-  title: required(200),
-  kind: z.enum(ITEM_KINDS).optional(),
-  parentId: z.number().int().positive().nullable().optional(),
-  description: optionalText(2_000),
-  priority: z.enum(PRIORITIES).optional(),
+  ...itemShape,
   // A list replaces all shop links of the wish.
   links: z.array(shopLink).max(20).optional(),
 };

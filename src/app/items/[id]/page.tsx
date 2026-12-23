@@ -6,6 +6,7 @@ import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { Icon } from "@/components/IconButton";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
+import { PotatoLoader } from "@/components/PotatoLoader";
 import { api } from "@/lib/api-client";
 import { useCollectionHref } from "@/lib/collection-link";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
@@ -25,7 +26,7 @@ export default function ItemPage({ params }: { params: Promise<{ id: string }> }
       </p>
     );
   }
-  if (!item) return <p>Loading...</p>;
+  if (!item) return <PotatoLoader />;
 
   const facts: [string, string | number | null][] = [
     ["Players", playersLabel(item)],

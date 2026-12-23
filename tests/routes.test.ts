@@ -13,7 +13,7 @@ describe("API routes", () => {
     expect(exports.length).toBeGreaterThan(0);
     for (const line of exports) expect(line).toMatch(/^export const (GET|POST|PUT|PATCH|DELETE) = handle(<\w+>)?\(/);
   });
-  it("MCP requires the token", () => {
+  it("MCP requires the password", () => {
     expect(readFileSync(path.join(root, "mcp/route.ts"), "utf8")).toMatch(/withMcpAuth\([\s\S]*required: true/);
   });
 });

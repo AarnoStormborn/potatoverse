@@ -6,23 +6,21 @@ Turso (libSQL, which is SQLite) with Drizzle.
 ## Sign-in
 
 Anyone can view the collection, including game details, photos and notes. Changing anything, the
-wish list and MCP need the token in `POTATOVERSE_AUTH_TOKEN` (at least 16 characters). Locally, put it in
-`.env.local` (see `.env.example`); when deployed, it is a Cloudflare secret. The browser
-asks for it once and keeps a 30-day cookie. API clients send `Authorization: Bearer <token>`.
-Changing the token signs everyone out.
+wish list and MCP need the password in `POTATOVERSE_PASSWORD` (at least 8 characters). Locally, put it
+in `.env.local` (see `.env.example`); when deployed, it is a Cloudflare secret. The browser keeps a
+30-day cookie, and your password manager can save the password. API clients send
+`Authorization: Bearer <password>`. Changing the password signs everyone out.
 
-```sh
-openssl rand -base64 32
-```
+There is no limit on sign-in attempts, so choose one that is hard to guess, such as four unrelated words.
 
 ## MCP server
 
-A Streamable HTTP MCP endpoint is served at `/api/mcp`, using the same token. For Claude Code,
-with the token exported in your shell:
+A Streamable HTTP MCP endpoint is served at `/api/mcp`, using the same password. For Claude Code,
+with the password exported in your shell:
 
 ```sh
 claude mcp add --transport http potatoverse http://localhost:3000/api/mcp \
-  --header "Authorization: Bearer $POTATOVERSE_AUTH_TOKEN"
+  --header "Authorization: Bearer $POTATOVERSE_PASSWORD"
 ```
 
 It can search and read the collection, add and change games, rulebooks, videos, notes and photos
@@ -63,12 +61,12 @@ Background and trade-offs are in [CLOUDFLARE.md](CLOUDFLARE.md).
    ```
 
 5. Set the three secrets. Each command prompts for the value; if asked to create the Worker, say
-   yes. Use a new sign-in token, not your local one.
+   yes. Use a different password from your local one.
 
    ```sh
    pnpm exec wrangler secret put TURSO_DATABASE_URL
    pnpm exec wrangler secret put TURSO_AUTH_TOKEN
-   pnpm exec wrangler secret put POTATOVERSE_AUTH_TOKEN
+   pnpm exec wrangler secret put POTATOVERSE_PASSWORD
    ```
 
 6. Deploy. This builds, applies database migrations to Turso, then uploads:
@@ -94,7 +92,7 @@ the code that is already running.
 
 `pnpm preview` runs the build in the Workers runtime. It needs a Turso database (use a test one, not
 production) and reads `.dev.vars`, which git ignores, with `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`
-and `POTATOVERSE_AUTH_TOKEN`. Apply migrations to that database first:
+and `POTATOVERSE_PASSWORD`. Apply migrations to that database first:
 
 ```sh
 (set -a; . ./.dev.vars; pnpm db:migrate)
@@ -112,7 +110,7 @@ pnpm dev         # http://localhost:3000
 
 Production build on your own machine: `pnpm build && pnpm start`. Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
-The server listens on 127.0.0.1 only. Set a sign-in token first (see below).
+The server listens on 127.0.0.1 only. Set a password first (see below).
 
 Data lives in `data/` (database and uploaded photos); back up that folder. Set `POTATOVERSE_DATA_DIR`
 to move it. Run commands from the project root, because migrations are read from `./drizzle`.
@@ -179,10 +177,10 @@ Repeated values within one parameter are OR; different parameters are AND. Items
 filtered field are excluded by that filter. Text search ignores case for ASCII letters only.
 
 ```sh
-curl -H "Authorization: Bearer $POTATOVERSE_AUTH_TOKEN" 'http://localhost:3000/api/items?players=4&playTimeMax=60&mechanic=Trading'
-curl -H "Authorization: Bearer $POTATOVERSE_AUTH_TOKEN" -X POST http://localhost:3000/api/items -H 'content-type: application/json' \
+curl -H "Authorization: Bearer $POTATOVERSE_PASSWORD" 'http://localhost:3000/api/items?players=4&playTimeMax=60&mechanic=Trading'
+curl -H "Authorization: Bearer $POTATOVERSE_PASSWORD" -X POST http://localhost:3000/api/items -H 'content-type: application/json' \
   -d '{"title":"Harbor Traders","minPlayers":2,"maxPlayers":4}'
-curl -H "Authorization: Bearer $POTATOVERSE_AUTH_TOKEN" -X POST http://localhost:3000/api/items/1/photos -F file=@box.jpg -F isCover=true
+curl -H "Authorization: Bearer $POTATOVERSE_PASSWORD" -X POST http://localhost:3000/api/items/1/photos -F file=@box.jpg -F isCover=true
 ```
 
 ### Uploads

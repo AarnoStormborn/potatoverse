@@ -1,4 +1,4 @@
-// What visitors without the token may do: look at the collection, nothing else.
+// What visitors without signing in may do: look at the collection, nothing else.
 // An allowlist, so anything new is private until it is added here.
 const PUBLIC_READS = [
   /^\/$/,

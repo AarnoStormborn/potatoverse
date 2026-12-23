@@ -5,26 +5,26 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
+import { PotatoLoader } from "@/components/PotatoLoader";
 import { api } from "@/lib/api-client";
 import { store, useStored } from "@/lib/browser-store";
 import { COLLECTION_QUERY } from "@/lib/collection-link";
 import { KIND_LABELS, playersLabel, timeLabel } from "@/lib/labels";
 import { ITEM_KINDS, type FilterOptions, type ItemPage, type SortField } from "@/lib/types";
 
-// Each choice is a sort field and a direction, as the API takes them.
-const SORTS: [sort: SortField, order: "asc" | "desc", label: string][] = [
-  ["title", "asc", "Title, A to Z"],
-  ["title", "desc", "Title, Z to A"],
-  ["createdAt", "desc", "Recently added"],
-  ["updatedAt", "desc", "Recently changed"],
-  ["year", "desc", "Year, newest first"],
-  ["year", "asc", "Year, oldest first"],
-  ["players", "asc", "Fewest players first"],
-  ["playTime", "asc", "Shortest first"],
-  ["playTime", "desc", "Longest first"],
-  ["complexity", "asc", "Simplest first"],
-  ["complexity", "desc", "Most complex first"],
+// The sort fields the API takes, and the direction each one starts in.
+const SORTS: [sort: SortField, label: string, first: "asc" | "desc"][] = [
+  ["title", "Title", "asc"],
+  ["createdAt", "Date added", "desc"],
+  ["updatedAt", "Date changed", "desc"],
+  ["year", "Year", "desc"],
+  ["players", "Players", "asc"],
+  ["playTime", "Play time", "asc"],
+  ["complexity", "Complexity", "asc"],
 ];
+
+// Long enough for a change of results to be seen, short enough not to be in the way.
+const LOADER_MS = 400;
 
 const TERM_FILTERS = [
   ["publisher", "publishers", "Publisher"],
@@ -64,23 +64,34 @@ export function Collection() {
     api.filters().then(setOptions, (e: Error) => setError(e.message));
   }, []);
 
+  const request = new URLSearchParams(query);
+  request.delete("related");
+  if (!showRelated) request.set("parent", "none");
+  const wanted = request.toString();
+  // The request whose answer is on screen; until it matches, the next one is loading.
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const loading = loaded !== wanted;
+
   useEffect(() => {
     let stale = false;
-    const request = new URLSearchParams(query);
-    request.delete("related");
-    if (!showRelated) request.set("parent", "none");
-    api.list(request.toString()).then(
-      (result) => {
+    const pause = new Promise((resolve) => setTimeout(resolve, LOADER_MS));
+    Promise.all([api.list(wanted), pause]).then(
+      ([result]) => {
         if (stale) return;
         setPage(result);
         setError("");
+        setLoaded(wanted);
       },
-      (e: Error) => !stale && setError(e.message),
+      (e: Error) => {
+        if (stale) return;
+        setError(e.message);
+        setLoaded(wanted);
+      },
     );
     return () => {
       stale = true;
     };
-  }, [query, showRelated]);
+  }, [wanted]);
 
   useEffect(() => store("sessionStorage", COLLECTION_QUERY, query), [query]);
 
@@ -126,10 +137,9 @@ export function Collection() {
     show(kept);
   }
 
-  function sortBy(value: string) {
+  function sortBy(sort: string, order: string) {
     const next = new URLSearchParams(window.location.search);
-    const [sort, order] = value.split(":");
-    if (value === "title:asc") next.delete("sort");
+    if (sort === "title") next.delete("sort");
     else next.set("sort", sort);
     if (order === "desc") next.set("order", order);
     else next.delete("order");
@@ -157,7 +167,9 @@ export function Collection() {
   }
 
   const advanced = ["age", "publisher", "designer", "category", "mechanic", "parent"];
-  const sorting = `${params.get("sort") ?? "title"}:${params.get("order") ?? "asc"}`;
+  const sort = params.get("sort") ?? "title";
+  const order = params.get("order") === "desc" ? "desc" : "asc";
+  const direction = order === "asc" ? "Ascending" : "Descending";
 
   const filtering = ["players", "playTimeMax", "complexityMax", "kind", "related", ...advanced].filter((name) => params.has(name)).length;
 
@@ -223,7 +235,7 @@ export function Collection() {
         </p>
       )}
       {!page ? (
-        <p>Loading...</p>
+        !error && <PotatoLoader />
       ) : (
         <>
           <div className="count">
@@ -231,14 +243,29 @@ export function Collection() {
               {page.total} {showRelated ? (page.total === 1 ? "item" : "items") : page.total === 1 ? "game" : "games"}
             </span>
             <div className="tools">
-              <select aria-label="Sort" value={sorting} onChange={(e) => sortBy(e.target.value)}>
-                {!SORTS.some(([s, o]) => `${s}:${o}` === sorting) && <option value={sorting}>Custom order</option>}
-                {SORTS.map(([s, o, label]) => (
-                  <option key={`${s}:${o}`} value={`${s}:${o}`}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+              <div className="sorting">
+                <select
+                  aria-label="Sort by"
+                  value={sort}
+                  onChange={(e) => sortBy(e.target.value, SORTS.find(([key]) => key === e.target.value)![2])}
+                >
+                  {SORTS.map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  aria-label={`${direction}. Reverse the order`}
+                  title={direction}
+                  onClick={() => sortBy(sort, order === "asc" ? "desc" : "asc")}
+                >
+                  <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d={order === "asc" ? "M8 14V3M3 7l5-5 5 5" : "M8 2v11M3 9l5 5 5-5"} />
+                  </svg>
+                </button>
+              </div>
               <div className="views" role="group" aria-label="View as">
                 {(["list", "grid"] as const).map((view) => (
                   <button
@@ -264,47 +291,50 @@ export function Collection() {
               </button>
             </div>
           </div>
-          {page.total === 0 && (
-            <p>
-              Nothing matches. Clear a filter{canEdit && <>, or <Link href="/items/new">add a game</Link></>}.
-            </p>
-          )}
-          <ul className={layout === "grid" ? "parts grid" : "parts"}>
-            {page.items.map((item) => (
-              <li key={item.id}>
-                <Link className="part" href={`/items/${item.id}`}>
-                  <Cover title={item.title} url={item.coverUrl} />
-                  <span>
-                    <b>{item.title}</b>
-                    {KIND_LABELS[item.kind]}
-                    {item.parent && ` for ${item.parent.title}`}
-                    <span className="chips">
-                      {playersLabel(item) && <span>{playersLabel(item)}</span>}
-                      {timeLabel(item) && <span>{timeLabel(item)}</span>}
-                      {item.complexity !== null && <span>Weight {item.complexity}/5</span>}
+          <div className={loading ? "results loading" : "results"} aria-busy={loading}>
+            {loading && <PotatoLoader />}
+            {page.total === 0 && (
+              <p>
+                Nothing matches. Clear a filter{canEdit && <>, or <Link href="/items/new">add a game</Link></>}.
+              </p>
+            )}
+            <ul className={layout === "grid" ? "parts grid" : "parts"}>
+              {page.items.map((item) => (
+                <li key={item.id}>
+                  <Link className="part" href={`/items/${item.id}`}>
+                    <Cover title={item.title} url={item.coverUrl} />
+                    <span>
+                      <b>{item.title}</b>
+                      {KIND_LABELS[item.kind]}
+                      {item.parent && ` for ${item.parent.title}`}
+                      <span className="chips">
+                        {playersLabel(item) && <span>{playersLabel(item)}</span>}
+                        {timeLabel(item) && <span>{timeLabel(item)}</span>}
+                        {item.complexity !== null && <span>Weight {item.complexity}/5</span>}
+                      </span>
                     </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {page.pageCount > 1 && (
-            <div className="pages">
-              <button className="button secondary" disabled={page.page <= 1} onClick={() => set("page", String(page.page - 1))}>
-                Previous
-              </button>
-              <span>
-                Page {page.page} of {page.pageCount}
-              </span>
-              <button
-                className="button secondary"
-                disabled={page.page >= page.pageCount}
-                onClick={() => set("page", String(page.page + 1))}
-              >
-                Next
-              </button>
-            </div>
-          )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {page.pageCount > 1 && (
+              <div className="pages">
+                <button className="button secondary" disabled={page.page <= 1} onClick={() => set("page", String(page.page - 1))}>
+                  Previous
+                </button>
+                <span>
+                  Page {page.page} of {page.pageCount}
+                </span>
+                <button
+                  className="button secondary"
+                  disabled={page.page >= page.pageCount}
+                  onClick={() => set("page", String(page.page + 1))}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
         </>
       )}
     </>

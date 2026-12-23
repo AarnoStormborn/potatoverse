@@ -1,4 +1,4 @@
-import type { ItemFields, ItemKind, Priority, VideoType } from "./types";
+import type { ItemFields, ItemKind, VideoType } from "./types";
 
 export const KIND_LABELS: Record<ItemKind, string> = {
   base: "Base game",
@@ -26,9 +26,3 @@ function range(low: number | null, high: number | null, unit: string): string | 
 export const playersLabel = (i: ItemFields) =>
   range(i.minPlayers, i.maxPlayers, (i.maxPlayers ?? i.minPlayers) === 1 ? "player" : "players");
 export const timeLabel = (i: ItemFields) => range(i.minPlayTime, i.maxPlayTime, "min");
-
-export const PRIORITY_LABELS: Record<Priority, string> = {
-  most_wanted: "Most wanted",
-  wanted: "Wanted",
-  someday: "Someday",
-};

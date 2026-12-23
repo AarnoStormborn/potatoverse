@@ -13,7 +13,7 @@ import {
   type TermType,
 } from "../lib/types";
 import type { Db } from "./db";
-import { invalid, notFound } from "./errors";
+import { ApiError, invalid, notFound } from "./errors";
 import { itemTerms, items, notes, photoFiles, photos, rulebooks, shopLinks, terms, videos } from "./schema";
 import type { ItemInput, ItemPatch, ListQuery } from "./validation";
 
@@ -21,6 +21,7 @@ type ItemRow = typeof items.$inferSelect;
 type PhotoRow = typeof photos.$inferSelect;
 
 const owned = eq(items.status, "owned");
+type Status = "owned" | "wishlist";
 
 export function toPhoto(row: PhotoRow): Photo {
   return {
@@ -56,8 +57,8 @@ const highPlayers = sql`coalesce(${items.maxPlayers}, ${items.minPlayers})`;
 const shortestTime = sql`coalesce(${items.minPlayTime}, ${items.maxPlayTime})`;
 const longestTime = sql`coalesce(${items.maxPlayTime}, ${items.minPlayTime})`;
 
-function conditions(query: ListQuery): SQL | undefined {
-  const list: (SQL | undefined)[] = [owned];
+function conditions(query: ListQuery, status: Status): SQL | undefined {
+  const list: (SQL | undefined)[] = [eq(items.status, status)];
   if (query.q) {
     const pattern = `%${query.q.replace(/[\\%_]/g, "\\$&")}%`;
     const like = (column: unknown) => sql`${column} like ${pattern} escape '\\'`;
@@ -96,8 +97,8 @@ const SORT_EXPRESSIONS: Record<SortField, SQL> = {
   updatedAt: sql`${items.updatedAt}`,
 };
 
-export async function listItems(db: Db, query: ListQuery): Promise<ItemPage> {
-  const where = conditions(query);
+export async function listItems(db: Db, query: ListQuery, status: Status = "owned"): Promise<ItemPage> {
+  const where = conditions(query, status);
   const total = (await db.select({ n: count() }).from(items).where(where))[0]!.n;
   const expression = SORT_EXPRESSIONS[query.sort];
   const direction = query.order === "desc" ? desc : asc;
@@ -106,7 +107,7 @@ export async function listItems(db: Db, query: ListQuery): Promise<ItemPage> {
     .from(items)
     .where(where)
     // Items with no value for the sort field always come last.
-    .orderBy(sql`${expression} is null`, direction(expression), asc(items.id))
+    .orderBy(sql`${expression} is null`, direction(expression), sql`${items.title} collate nocase`, asc(items.id))
     .limit(query.pageSize)
     .offset((query.page - 1) * query.pageSize);
   return {
@@ -118,7 +119,7 @@ export async function listItems(db: Db, query: ListQuery): Promise<ItemPage> {
   };
 }
 
-async function summarize(db: Db, rows: ItemRow[]): Promise<ItemSummary[]> {
+export async function summarize(db: Db, rows: ItemRow[]): Promise<ItemSummary[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   const termRows = await db
@@ -183,7 +184,7 @@ export async function getItem(db: Db, id: number): Promise<ItemDetail> {
 // ---- Writing ---------------------------------------------------------------
 
 /** Cross-field rules, checked against the item as it will look after the write. */
-async function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): Promise<void> {
+export async function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): Promise<void> {
   const { minPlayers, maxPlayers, minPlayTime, maxPlayTime, parentId, kind } = item;
   if (minPlayers != null && maxPlayers != null && minPlayers > maxPlayers) {
     throw invalid("maxPlayers", "Must be at least minPlayers");
@@ -206,7 +207,7 @@ async function checkItem(db: Db, item: Partial<ItemFields>, id: number | null): 
   }
 }
 
-async function setTerms(db: Db, itemId: number, input: ItemPatch): Promise<void> {
+export async function setTerms(db: Db, itemId: number, input: ItemPatch): Promise<void> {
   for (const type of TERM_TYPES) {
     const names = input[type];
     if (names === undefined) continue;
@@ -221,12 +222,12 @@ async function setTerms(db: Db, itemId: number, input: ItemPatch): Promise<void>
   }
 }
 
-async function pruneTerms(db: Db): Promise<void> {
+export async function pruneTerms(db: Db): Promise<void> {
   const used = db.select({ one: sql`1` }).from(itemTerms).where(eq(itemTerms.termId, terms.id));
   await db.delete(terms).where(notExists(used));
 }
 
-function columns(input: ItemPatch) {
+export function columns(input: ItemPatch) {
   const { publishers: _p, designers: _d, categories: _c, mechanics: _m, ...rest } = input;
   return rest;
 }
@@ -279,20 +280,35 @@ export async function deleteItem(db: Db, id: number): Promise<void> {
   });
 }
 
+/** Puts an owned game back on the wish list, keeping everything about it, shop links included. */
+export async function sendToWishlist(db: Db, id: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    await findItem(tx, id);
+    // What hangs off this game would be left pointing at something that is not in the collection.
+    const [child] = await tx.select({ title: items.title }).from(items).where(eq(items.parentId, id)).limit(1);
+    if (child) throw new ApiError(409, `"${child.title}" belongs to this game. Change that first, then try again.`);
+    await tx
+      .update(items)
+      .set({ status: "wishlist", updatedAt: new Date().toISOString() })
+      .where(eq(items.id, id));
+  });
+}
+
 // ---- Filter options --------------------------------------------------------
 
-export async function filterOptions(db: Db): Promise<FilterOptions> {
+export async function filterOptions(db: Db, status: Status = "owned"): Promise<FilterOptions> {
+  const listed = eq(items.status, status);
   const kinds = (await db
     .select({ value: items.kind, count: count() })
     .from(items)
-    .where(owned)
+    .where(listed)
     .groupBy(items.kind)) as { value: ItemKind; count: number }[];
 
   const termCounts = await db
     .select({ type: terms.type, value: terms.name, count: count() })
     .from(terms)
     .innerJoin(itemTerms, eq(itemTerms.termId, terms.id))
-    .innerJoin(items, and(eq(items.id, itemTerms.itemId), owned))
+    .innerJoin(items, and(eq(items.id, itemTerms.itemId), listed))
     .groupBy(terms.id)
     .orderBy(asc(terms.key));
   const byType = (type: TermType) =>
@@ -301,7 +317,7 @@ export async function filterOptions(db: Db): Promise<FilterOptions> {
   const parents = await db.all<{ id: number; title: string; count: number }>(sql`
     select p.id as id, p.title as title, count(*) as count
     from ${items} as c join ${items} as p on p.id = c.parent_id
-    where c.status = 'owned' and p.status = 'owned'
+    where c.status = ${status} and p.status = 'owned'
     group by p.id order by p.title collate nocase`);
 
   const r = await db.get<Record<string, number | null>>(sql`
@@ -310,7 +326,7 @@ export async function filterOptions(db: Db): Promise<FilterOptions> {
       min(${items.minAge}) as ageMin, max(${items.minAge}) as ageMax,
       min(${items.complexity}) as complexityMin, max(${items.complexity}) as complexityMax,
       min(${items.year}) as yearMin, max(${items.year}) as yearMax
-    from ${items} where ${owned}`);
+    from ${items} where ${listed}`);
   const range = (name: string) => ({ min: r[`${name}Min`] ?? null, max: r[`${name}Max`] ?? null });
 
   return {

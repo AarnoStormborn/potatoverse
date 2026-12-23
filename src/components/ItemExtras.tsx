@@ -279,6 +279,8 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
   const canEdit = useCanEdit();
   const [chosen, setChosen] = useState<number | null>(null);
   const [mode, setMode] = useState<"add" | "caption" | null>(null);
+  // Touch screens have no hover, so a tap on the picture shows and hides the buttons.
+  const [tapped, setTapped] = useState(false);
   const cover = item.photos.find((p) => p.isCover);
   const shown = item.photos.find((p) => p.id === chosen) ?? cover;
 
@@ -305,7 +307,28 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
 
   return (
     <div className="gallery">
-      {shown ? <img className="cover" src={shown.url} alt={shown.caption ?? item.title} /> : <Cover title={item.title} url={null} />}
+      <div className={tapped ? "photo tapped" : "photo"}>
+        <div onClick={() => setTapped(!tapped)}>
+  {shown ? <img className="cover" src={shown.url} alt={shown.caption ?? item.title} /> : <Cover title={item.title} url={null} />}
+        </div>
+        {canEdit && (
+          <div className="photo-actions">
+            <IconButton icon="add" label={cover ? "Add photo" : "Add cover image"} onClick={() => setMode("add")} />
+            {shown && (
+              <>
+                {!shown.isCover && <IconButton icon="star" label="Make cover" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))} />}
+                <IconButton icon="pencil" label="Edit caption" onClick={() => setMode("caption")} />
+                <IconButton
+                  icon="trash"
+                  label="Delete photo"
+                  disabled={busy}
+                  onClick={() => confirm("Delete this photo?") && run(() => api.removePhoto(item.id, shown.id))}
+                />
+              </>
+            )}
+          </div>
+        )}
+      </div>
       {shown?.caption && <div>{shown.caption}</div>}
       {item.photos.length > 1 && (
         <div className="thumbs">
@@ -314,23 +337,6 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
               <img src={p.url} alt={p.caption ?? `Photo ${i + 1}`} />
             </button>
           ))}
-        </div>
-      )}
-      {canEdit && (
-        <div className="photo-actions">
-          <IconButton icon="add" label={cover ? "Add photo" : "Add cover image"} onClick={() => setMode("add")} />
-          {shown && (
-            <>
-              {!shown.isCover && <IconButton icon="star" label="Make cover" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))} />}
-              <IconButton icon="pencil" label="Edit caption" onClick={() => setMode("caption")} />
-              <IconButton
-                icon="trash"
-                label="Delete photo"
-                disabled={busy}
-                onClick={() => confirm("Delete this photo?") && run(() => api.removePhoto(item.id, shown.id))}
-              />
-            </>
-          )}
         </div>
       )}
       {alert}

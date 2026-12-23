@@ -1,6 +1,10 @@
 // Small, quiet buttons for the item page. The label is what screen readers and tooltips say.
 const PATHS = {
   add: "M8 3v10M3 8h10",
+  uturn: "M6 3L3 6l3 3M3 6h6.500a3.500 3.500 0 010 7H7",
+  shelf: "M1.500 14.500h13M3 14V3h2.500v11M5.500 14V4.500H8V14M9 14l2.500-9.500 2.400.6L11.500 14",
+  card: "M3.500 1.500h9a1 1 0 011 1v11a1 1 0 01-1 1h-9a1 1 0 01-1-1v-11a1 1 0 011-1zM8 5l2.200 3L8 11 5.800 8z",
+  signIn: "M9 2h4v12H9M2 8h8M7 5l3 3-3 3",
   eye: "M1 8s2.500-4.500 7-4.500S15 8 15 8s-2.500 4.500-7 4.500S1 8 1 8zM8 6a2 2 0 100 4 2 2 0 000-4z",
   signOut: "M7 2H3v12h4M6 8h8M11 5l3 3-3 3",
   star: "M8 2l1.8 3.800 4.200.6-3 2.900.7 4.100L8 11.400 4.300 13.400l.7-4.100-3-2.900 4.200-.6z",
@@ -8,9 +12,9 @@ const PATHS = {
   trash: "M3 4.500h10M6.500 4V2.500h3V4M4.500 4.500l.6 9h5.800l.6-9M6.800 7v4M9.200 7v4",
 } as const;
 
-export function Icon({ name }: { name: keyof typeof PATHS }) {
+export function Icon({ name, size = 16 }: { name: keyof typeof PATHS; size?: number }) {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[name]} />
     </svg>
   );

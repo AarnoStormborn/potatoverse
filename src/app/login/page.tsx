@@ -37,7 +37,7 @@ function Login() {
   return (
     <div data-section="login">
       <div className="heading">
-        <h1>Sign in</h1>
+        <h1 className="page-title">sign in</h1>
       </div>
       <form className="signin" method="post" onSubmit={submit}>
         {/* Gives password managers a name to save the password under. */}

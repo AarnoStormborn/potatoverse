@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "@/lib/api-client";
 import { formToPayload, NUMBER_FIELDS, TEXT_FIELDS } from "@/lib/item-form";
 import { KIND_LABELS } from "@/lib/labels";
-import { ITEM_KINDS, TERM_TYPES, type ItemDetail, type ItemKind, type TermType } from "@/lib/types";
+import { ITEM_KINDS, TERM_TYPES, type ItemKind, type ItemSummary, type TermType } from "@/lib/types";
 
 const TERM_LABELS: Record<TermType, string> = {
   publishers: "Publishers",
@@ -32,8 +32,16 @@ export function ItemForm({
   item,
   parentId = null,
   onSubmit,
+  withCover = !item,
+  submitLabel = "Save details",
+  children,
 }: {
-  item?: ItemDetail;
+  item?: ItemSummary;
+  /** Offer the cover fields; a saved game manages its photos on its own page instead. */
+  withCover?: boolean;
+  submitLabel?: string;
+  /** Extra fieldsets, such as a wish's shop links. */
+  children?: ReactNode;
   parentId?: number | null;
   onSubmit: (payload: Record<string, unknown>, cover: NewCover) => Promise<void>;
 }) {
@@ -106,7 +114,7 @@ export function ItemForm({
           <textarea name="description" rows={5} defaultValue={item?.description ?? ""} />
         </label>
       </fieldset>
-      {!item && (
+      {withCover && (
         <fieldset>
           <legend>Cover image</legend>
           <label>
@@ -146,6 +154,7 @@ export function ItemForm({
           </label>
         ))}
       </fieldset>
+      {children}
       {message && (
         <p className="error" role="alert">
           {message}
@@ -153,7 +162,7 @@ export function ItemForm({
       )}
       <div className="actions">
         <button className="button" type="submit" disabled={busy}>
-          Save details
+          {submitLabel}
         </button>
       </div>
     </form>

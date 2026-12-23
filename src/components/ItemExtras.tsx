@@ -4,6 +4,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
+import { IconButton } from "@/components/IconButton";
 import { api, type LinkKind } from "@/lib/api-client";
 import { VIDEO_LABELS } from "@/lib/labels";
 import { VIDEO_TYPES, type ItemDetail } from "@/lib/types";
@@ -104,9 +105,7 @@ function Collectable<T extends Entry>({
       <header>
         <h2>{heading}</h2>
         {canEdit && (
-          <button className="button secondary small" type="button" onClick={() => setEditing("new")}>
-            Add {noun}
-          </button>
+          <IconButton icon="add" label={`Add ${noun}`} onClick={() => setEditing("new")} />
         )}
       </header>
       {alert}
@@ -318,28 +317,18 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
         </div>
       )}
       {canEdit && (
-        <div className="actions">
-          <button className="button secondary small" type="button" onClick={() => setMode("add")}>
-            {cover ? "Add photo" : "Add cover image"}
-          </button>
+        <div className="photo-actions">
+          <IconButton icon="add" label={cover ? "Add photo" : "Add cover image"} onClick={() => setMode("add")} />
           {shown && (
             <>
-              {!shown.isCover && (
-                <button className="button secondary small" type="button" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))}>
-                  Make cover
-                </button>
-              )}
-              <button className="button secondary small" type="button" onClick={() => setMode("caption")}>
-                Edit caption
-              </button>
-              <button
-                className="button danger small"
-                type="button"
+              {!shown.isCover && <IconButton icon="star" label="Make cover" disabled={busy} onClick={() => run(() => api.setCover(item.id, shown.id))} />}
+              <IconButton icon="pencil" label="Edit caption" onClick={() => setMode("caption")} />
+              <IconButton
+                icon="trash"
+                label="Delete photo"
                 disabled={busy}
                 onClick={() => confirm("Delete this photo?") && run(() => api.removePhoto(item.id, shown.id))}
-              >
-                Delete photo
-              </button>
+              />
             </>
           )}
         </div>

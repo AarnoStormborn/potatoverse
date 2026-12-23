@@ -2,7 +2,7 @@
 
 // Photos, rulebooks, videos and notes of a saved item. Each action saves immediately.
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useSignedIn } from "@/components/Auth";
+import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
 import { api, type LinkKind } from "@/lib/api-client";
 import { VIDEO_LABELS } from "@/lib/labels";
@@ -96,14 +96,14 @@ function Collectable<T extends Entry>({
   const { run, busy, alert } = useAction(reload);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const data = (form: FormData) => Object.fromEntries(form);
-  const signedIn = useSignedIn();
-  if (!signedIn && entries.length === 0) return null;
+  const canEdit = useCanEdit();
+  if (!canEdit && entries.length === 0) return null;
 
   return (
     <section className="section">
       <header>
         <h2>{heading}</h2>
-        {signedIn && (
+        {canEdit && (
           <button className="button secondary small" type="button" onClick={() => setEditing("new")}>
             Add {noun}
           </button>
@@ -127,7 +127,7 @@ function Collectable<T extends Entry>({
           ) : (
             <li className="row" key={entry.id}>
               <div className="body">{show(entry)}</div>
-              {signedIn && (
+              {canEdit && (
                 <div className="actions">
                   <button className="button secondary small" type="button" onClick={() => setEditing(entry.id)}>
                     Edit
@@ -277,7 +277,7 @@ export function Videos({ item, reload }: { item: ItemDetail; reload: Reload }) {
 
 export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) {
   const { run, busy, alert } = useAction(reload);
-  const signedIn = useSignedIn();
+  const canEdit = useCanEdit();
   const [chosen, setChosen] = useState<number | null>(null);
   const [mode, setMode] = useState<"add" | "caption" | null>(null);
   const cover = item.photos.find((p) => p.isCover);
@@ -317,7 +317,7 @@ export function Gallery({ item, reload }: { item: ItemDetail; reload: Reload }) 
           ))}
         </div>
       )}
-      {signedIn && (
+      {canEdit && (
         <div className="actions">
           <button className="button secondary small" type="button" onClick={() => setMode("add")}>
             {cover ? "Add photo" : "Add cover image"}

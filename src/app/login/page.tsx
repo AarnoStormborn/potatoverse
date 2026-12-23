@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 import { destination } from "@/lib/destination";
+import { VIEW_COOKIE } from "@/lib/view-mode";
 
 function Login() {
   const next = useSearchParams().get("next");
@@ -21,7 +22,11 @@ function Login() {
         body: JSON.stringify({ token }),
       });
       // A full load, so the server renders again with the new sign-in state.
-      if (response.ok) return window.location.assign(destination(next, window.location.origin));
+      if (response.ok) {
+        // Signing in always starts in edit mode.
+        document.cookie = `${VIEW_COOKIE}=; Path=/; Max-Age=0`;
+        return window.location.assign(destination(next, window.location.origin));
+      }
       setError((await response.json().catch(() => null))?.error ?? "Sign-in failed");
     } catch {
       setError("Could not reach the server");

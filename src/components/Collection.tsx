@@ -205,15 +205,6 @@ export function Collection() {
           {select("playTimeMax", "Play time", TIMES)}
           {select("complexityMax", "Complexity", WEIGHTS)}
           {select("kind", "Kind", ITEM_KINDS.map((k) => [k, KIND_LABELS[k]]))}
-          <label className="check wide">
-            <input
-              type="checkbox"
-              checked={showRelated}
-              disabled={forced}
-              onChange={(e) => set("related", e.target.checked ? "1" : "")}
-            />
-            Show variants
-          </label>
           {options && (
             <details className="more wide" open={advanced.some((name) => params.has(name)) || undefined}>
               <summary>More filters</summary>
@@ -243,6 +234,15 @@ export function Collection() {
               {page.total} {showRelated ? (page.total === 1 ? "item" : "items") : page.total === 1 ? "game" : "games"}
             </span>
             <div className="tools">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={showRelated}
+                  disabled={forced}
+                  onChange={(e) => set("related", e.target.checked ? "1" : "")}
+                />
+                Show variants
+              </label>
               <div className="sorting">
                 <select
                   aria-label="Sort by"
@@ -286,8 +286,10 @@ export function Collection() {
                   </button>
                 ))}
               </div>
-              <button type="button" className="button secondary small" onClick={clear}>
-                Clear filters
+              <button type="button" className="clear" aria-label="Clear filters" title="Clear filters" onClick={clear}>
+                <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+                  <path d="M1.5 2.5h11L8.5 7.5v6l-3-2v-4zM10.5 10l4 4M14.5 10l-4 4" />
+                </svg>
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { useCanEdit } from "@/components/Auth";
 import { Cover } from "@/components/Cover";
+import { Icon } from "@/components/IconButton";
 import { Gallery, Notes, Rulebooks, Videos } from "@/components/ItemExtras";
 import { api } from "@/lib/api-client";
 import { useCollectionHref } from "@/lib/collection-link";
@@ -115,8 +116,8 @@ function Relatives({ item }: { item: ItemDetail }) {
       <header>
         <h2>Expansions and relatives</h2>
         {canEdit && !item.parent && (
-          <Link className="button secondary small" href={`/items/new?parent=${item.id}`}>
-            Add expansion or variant
+          <Link className="icon-button" href={`/items/new?parent=${item.id}`} aria-label="Add expansion or variant" title="Add expansion or variant">
+            <Icon name="add" />
           </Link>
         )}
       </header>

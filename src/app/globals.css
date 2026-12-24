@@ -108,7 +108,15 @@ label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; min-w
 .results > :not(.loader) { transition: opacity 0.2s; }
 .results.loading > :not(.loader) { opacity: 0.2; pointer-events: none; }
 .results > .loader { position: absolute; inset: 0 0 auto; z-index: 1; }
-.pages { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px; }
+/* The page bar is small and muted so it stays out of the way of the games. */
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 32px; color: var(--muted); font-size: 13px; }
+.pager label { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; }
+.pager select { width: auto; min-height: 30px; padding-block: 0; font-size: 13px; font-weight: 400; color: var(--muted); border-width: 1px; border-color: var(--rule); }
+.pager nav { display: flex; gap: 2px; margin-left: auto; }
+.pager button { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 3px; font: inherit; cursor: pointer; }
+.pager button:hover:not(:disabled), .pager button:focus-visible { color: var(--ink); border-color: var(--rule); }
+.pager button[aria-current="page"] { color: var(--ink); border-color: var(--muted); font-weight: 600; }
+.pager button:disabled { opacity: 0.35; cursor: default; }
 
 .cover { aspect-ratio: 1; width: 100%; display: block; object-fit: contain; }
 div.cover { display: flex; align-items: flex-end; background: var(--box); overflow: hidden; position: relative; container-type: inline-size; }

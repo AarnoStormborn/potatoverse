@@ -4,6 +4,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES, Pager } from "@/components/Pager";
 import { PotatoLoader } from "@/components/PotatoLoader";
 import { store, useStored } from "@/lib/browser-store";
 import { KIND_LABELS } from "@/lib/labels";
@@ -74,6 +75,11 @@ export function Browser<T extends ItemSummary>({
   const [open, setOpen] = useState(false);
   const layout = useStored("localStorage", "potatoverse.layout") === "grid" ? "grid" : "list";
 
+  // How many to a page is a habit, not a filter, so both lists remember it.
+  const stored = Number(useStored("localStorage", "potatoverse.pageSize"));
+  const pageSize = PAGE_SIZES.includes(stored) ? stored : DEFAULT_PAGE_SIZE;
+  const top = useRef<HTMLDivElement>(null);
+
   const urlSearch = params.get("q") ?? "";
   const [search, setSearch] = useState(urlSearch);
   const sent = useRef(urlSearch);
@@ -91,6 +97,7 @@ export function Browser<T extends ItemSummary>({
   request.delete("related");
   if (!showRelated) request.set("parent", "none");
   if (!request.has("sort")) request.set("sort", sorts[0]![0]);
+  request.set("pageSize", String(pageSize));
   const wanted = request.toString();
   // The request whose answer is on screen; until it matches, the next one is loading.
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -102,6 +109,8 @@ export function Browser<T extends ItemSummary>({
     Promise.all([list(wanted), pause]).then(
       ([result]) => {
         if (stale) return;
+        // Deleting can leave you past the end: go to the last page there is.
+        if (result.pageCount > 0 && result.page > result.pageCount) return set("page", String(result.pageCount));
         setPage(result);
         setError("");
         setLoaded(`${version}:${wanted}`);
@@ -115,6 +124,7 @@ export function Browser<T extends ItemSummary>({
     return () => {
       stale = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set only reads the live URL
   }, [list, wanted, version]);
 
   useEffect(() => store("sessionStorage", queryKey, query), [queryKey, query]);
@@ -140,6 +150,17 @@ export function Browser<T extends ItemSummary>({
     else next.delete(name);
     if (name !== "page") next.delete("page");
     show(next);
+  }
+
+  function turnTo(next: number) {
+    set("page", next === 1 ? "" : String(next));
+    top.current?.scrollIntoView({ block: "start" });
+  }
+
+  function resize(size: number) {
+    store("localStorage", "potatoverse.pageSize", String(size));
+    set("page", "");
+    top.current?.scrollIntoView({ block: "start" });
   }
 
   function type(value: string) {
@@ -253,7 +274,7 @@ export function Browser<T extends ItemSummary>({
         !error && <PotatoLoader />
       ) : (
         <>
-          <div className="count">
+          <div className="count" ref={top}>
             <span aria-live="polite">
               {page.total} {showRelated ? (page.total === 1 ? "item" : "items") : page.total === 1 ? "game" : "games"}
             </span>
@@ -321,23 +342,14 @@ export function Browser<T extends ItemSummary>({
             {loading && <PotatoLoader />}
             {page.total === 0 && empty(filtering > 0 || !!urlSearch)}
             {children(page.items, layout, reload)}
-            {page.pageCount > 1 && (
-              <div className="pages">
-                <button className="button secondary" disabled={page.page <= 1} onClick={() => set("page", String(page.page - 1))}>
-                  Previous
-                </button>
-                <span>
-                  Page {page.page} of {page.pageCount}
-                </span>
-                <button
-                  className="button secondary"
-                  disabled={page.page >= page.pageCount}
-                  onClick={() => set("page", String(page.page + 1))}
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            <Pager
+              page={page.page}
+              pageCount={page.pageCount}
+              pageSize={pageSize}
+              total={page.total}
+              onPage={turnTo}
+              onPageSize={resize}
+            />
           </div>
         </>
       )}

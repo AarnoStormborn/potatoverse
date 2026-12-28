@@ -15,3 +15,5 @@ A home for your board game collection: what you own, what goes with what, and wh
 - Share the collection by link; only you can change it or see the wish list
 - Works on desktop and phone
 - Let your AI assistant add and update games for you
+
+_Test change: this line was added to check the branch, push, and PR flow._
